@@ -17,6 +17,17 @@ balance.set: "&aSaldo {player} sekarang &e{amount}&a."
 rich.header: "&aSaldo tertinggi:"
 rich.entry: "&e{position}. &a{player} - &e{amount}"
 rich.footer: "&aPeringkat Anda saat ini &e#{position}&a."
+error.permission: "&cKamu tidak memiliki izin untuk melakukan itu."
+audit.no_records: "&cTidak ada catatan audit untuk pemain ini."
+audit.header: "&aLog audit {player} (halaman {page}):"
+audit.entry: "&7{time} &8| &e{action} &8| &f{actor} → {player}{recipient} &8| &f{amount} &8| {status}"
+audit.more: "&7Catatan yang lebih lama: /auditlog {player} {page}"
+audit.action.transfer: Transfer
+audit.action.add: Saldo ditambah
+audit.action.subtract: Saldo dikurangi
+audit.action.set: Saldo ditetapkan
+audit.status.success: "&aBerhasil"
+audit.status.failure: "&cGagal"
 commands:
   balance:
     name: balance
@@ -47,5 +58,10 @@ commands:
     name: setbalance
     description: Mengatur saldo pemain
     usage: "&cPenggunaan: /setbalance <player: string> <amount: number>"
+    aliases: [ ]
+  audit-log:
+    name: auditlog
+    description: Menampilkan log audit ekonomi pemain
+    usage: "&cPenggunaan: /auditlog [pemain: string] [halaman: number]"
     aliases: [ ]
 ...

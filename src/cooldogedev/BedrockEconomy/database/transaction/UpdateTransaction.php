@@ -32,6 +32,9 @@ namespace cooldogedev\BedrockEconomy\database\transaction;
 
 final class UpdateTransaction extends BaseTransaction
 {
+    /**
+     * @param array{xuid: string, username: string}|null $actor
+     */
     public function __construct(
         public readonly string $username,
         public readonly string $xuid,
@@ -40,6 +43,7 @@ final class UpdateTransaction extends BaseTransaction
 
         int $amount,
         int $decimals,
+        public readonly ?array $actor = null,
     ) {
         parent::__construct($amount, $decimals);
     }

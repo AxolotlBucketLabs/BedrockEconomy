@@ -1,6 +1,6 @@
 name: BedrockEconomy
 version: 4.1.0
-api: [ 5.0.0 ]
+api: [ 5.53.0 ]
 author: cooldogedev
 main: cooldogedev\BedrockEconomy\BedrockEconomy
 description: An economy plugin focused on stability and simplicity
@@ -17,6 +17,12 @@ permissions:
   bedrockeconomy.command.rich:
     description: Allows users to view the top balances
     default: true
+  bedrockeconomy.command.auditlog:
+    description: Allows users to view their own economy audit log
+    default: true
+  bedrockeconomy.command.auditlog.other:
+    description: Allows users to view another player's economy audit log
+    default: op
   bedrockeconomy.command.addbalance:
     description: Allows users to add balance points to others
     default: op

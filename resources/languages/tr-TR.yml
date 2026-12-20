@@ -17,6 +17,17 @@ balance.set: "&a{player} adlı oyuncunun bakiyesini &e{amount}&a olarak ayarlad�
 rich.header: "&aEn yüksek bakiyeler:"
 rich.entry: "&e{position}. &a{player} - &e{amount}"
 rich.footer: "&aŞu anda &e{position}. sıradasınız&a."
+error.permission: "&cBunu yapmak için yetkin yok."
+audit.no_records: "&cBu oyuncu için denetim kaydı yok."
+audit.header: "&a{player} denetim kaydı (sayfa {page}):"
+audit.entry: "&7{time} &8| &e{action} &8| &f{actor} → {player}{recipient} &8| &f{amount} &8| {status}"
+audit.more: "&7Daha eski kayıtlar: /auditlog {player} {page}"
+audit.action.transfer: Para transferi
+audit.action.add: Bakiye artırıldı
+audit.action.subtract: Bakiye azaltıldı
+audit.action.set: Bakiye ayarlandı
+audit.status.success: "&aBaşarılı"
+audit.status.failure: "&cBaşarısız"
 commands:
   balance:
     name: balance
@@ -47,5 +58,10 @@ commands:
     name: setbalance
     description: Bir oyuncunun bakiyesini ayarlar
     usage: "&cKullanım: /setbalance <player: string> <amount: number>"
+    aliases: [ ]
+  audit-log:
+    name: auditlog
+    description: Bir oyuncunun ekonomi denetim kaydını gösterir
+    usage: "&cKullanım: /auditlog [oyuncu: string] [sayfa: number]"
     aliases: [ ]
 ...

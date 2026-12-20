@@ -42,6 +42,7 @@ final class KnownMessages
     public const ERROR_AMOUNT_LARGE = "error.amount.large";
 
     public const ERROR_RICH_NO_RECORDS = "error.rich.no_records";
+    public const ERROR_PERMISSION = "error.permission";
 
     public const ERROR_PAY_SELF = "error.pay.self";
 
@@ -58,4 +59,15 @@ final class KnownMessages
     public const RICH_HEADER = "rich.header";
     public const RICH_ENTRY = "rich.entry";
     public const RICH_FOOTER = "rich.footer";
+
+    public const AUDIT_NO_RECORDS = "audit.no_records";
+    public const AUDIT_HEADER = "audit.header";
+    public const AUDIT_ENTRY = "audit.entry";
+    public const AUDIT_MORE = "audit.more";
+    public const AUDIT_ACTION_TRANSFER = "audit.action.transfer";
+    public const AUDIT_ACTION_ADD = "audit.action.add";
+    public const AUDIT_ACTION_SUBTRACT = "audit.action.subtract";
+    public const AUDIT_ACTION_SET = "audit.action.set";
+    public const AUDIT_STATUS_SUCCESS = "audit.status.success";
+    public const AUDIT_STATUS_FAILURE = "audit.status.failure";
 }

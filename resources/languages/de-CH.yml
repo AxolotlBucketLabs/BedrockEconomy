@@ -17,6 +17,17 @@ balance.set: "&aDu hast das Guthaben von {player} auf &e{amount}&a gesetzt."
 rich.header: "&aHöchste Guthaben:"
 rich.entry: "&e{position}. &a{player} - &e{amount}"
 rich.footer: "&aDein aktueller Rang ist &e#{position}&a."
+error.permission: "&cDazu hast du keine Berechtigung."
+audit.no_records: "&cFür diesen Spieler sind keine Einträge vorhanden."
+audit.header: "&aAudit-Log für {player} (Seite {page}):"
+audit.entry: "&7{time} &8| &e{action} &8| &f{actor} → {player}{recipient} &8| &f{amount} &8| {status}"
+audit.more: "&7Weitere Einträge: /auditlog {player} {page}"
+audit.action.transfer: Überweisung
+audit.action.add: Guthaben erhöht
+audit.action.subtract: Guthaben verringert
+audit.action.set: Guthaben festgelegt
+audit.status.success: "&aErfolgreich"
+audit.status.failure: "&cFehlgeschlagen"
 commands:
   balance:
     name: balance
@@ -47,5 +58,10 @@ commands:
     name: setbalance
     description: Legt das Guthaben eines Spielers fest
     usage: "&cVerwendung: /setbalance <spieler: string> <betrag: number>"
+    aliases: [ ]
+  audit-log:
+    name: auditlog
+    description: Zeigt das Audit-Log eines Spielers an
+    usage: "&cVerwendung: /auditlog [spieler: string] [seite: number]"
     aliases: [ ]
 ...

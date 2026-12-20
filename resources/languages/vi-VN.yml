@@ -26,6 +26,17 @@ rich.header: "&aNhững người giàu nhất:"
 rich.entry: "&e{position}. &a{player} - &e{amount}"
 rich.footer: "&aHiện tại bạn đang xếp hạng &e#{position}&a."
 
+error.permission: "&cBạn không có quyền thực hiện thao tác này."
+audit.no_records: "&cKhông có bản ghi kiểm toán cho người chơi này."
+audit.header: "&aNhật ký kiểm toán của {player} (trang {page}):"
+audit.entry: "&7{time} &8| &e{action} &8| &f{actor} → {player}{recipient} &8| &f{amount} &8| {status}"
+audit.more: "&7Bản ghi cũ hơn: /auditlog {player} {page}"
+audit.action.transfer: Chuyển tiền
+audit.action.add: Cộng vào số dư
+audit.action.subtract: Trừ khỏi số dư
+audit.action.set: Đặt số dư
+audit.status.success: "&aThành công"
+audit.status.failure: "&cThất bại"
 commands:
   balance:
     name: balance
@@ -56,5 +67,10 @@ commands:
     name: setbalance
     description: Đặt số dư của người chơi
     usage: "&cCách dùng /setbalance <người chơi: string> <số tiền: number>"
+    aliases: [ ]
+  audit-log:
+    name: auditlog
+    description: Hiển thị nhật ký kiểm toán kinh tế của người chơi
+    usage: "&cCách dùng: /auditlog [người chơi: string] [trang: number]"
     aliases: [ ]
 ...

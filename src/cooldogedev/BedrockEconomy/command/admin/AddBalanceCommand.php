@@ -103,7 +103,7 @@ final class AddBalanceCommand extends EconomyCommand
         Await::f2c(
             function () use ($sender, $player, $balance, $decimals): Generator {
                 try {
-                    yield from BedrockEconomyAPI::ASYNC()->add($player, $player, $balance, $decimals);
+                    yield from BedrockEconomyAPI::ASYNC()->add($player, $player, $balance, $decimals, ["xuid" => "", "username" => $sender->getName()]);
                     $sender->sendMessage(LanguageManager::getString(KnownMessages::BALANCE_ADD, [
                         TranslationKeys::PLAYER => $player,
                         TranslationKeys::AMOUNT => $this->getOwningPlugin()->getCurrency()->formatter->format($balance, $decimals),

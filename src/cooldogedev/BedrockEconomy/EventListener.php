@@ -33,11 +33,13 @@ namespace cooldogedev\BedrockEconomy;
 use cooldogedev\BedrockEconomy\api\BedrockEconomyAPI;
 use cooldogedev\BedrockEconomy\database\cache\CacheEntry;
 use cooldogedev\BedrockEconomy\database\cache\GlobalCache;
+use cooldogedev\BedrockEconomy\database\audit\AuditLogRecorder;
 use cooldogedev\BedrockEconomy\database\constant\UpdateMode;
 use cooldogedev\BedrockEconomy\database\exception\RecordAlreadyExistsException;
 use cooldogedev\BedrockEconomy\database\transaction\TransferTransaction;
 use cooldogedev\BedrockEconomy\database\transaction\UpdateTransaction;
 use cooldogedev\BedrockEconomy\event\transaction\TransactionSuccessEvent;
+use cooldogedev\BedrockEconomy\event\transaction\TransactionFailEvent;
 use cooldogedev\libSQL\exception\SQLException;
 use Generator;
 use pocketmine\event\Listener;
@@ -276,6 +278,8 @@ final class EventListener implements Listener
      */
     public function onTransactionSuccess(TransactionSuccessEvent $event): void
     {
+        AuditLogRecorder::record($this->plugin, $event->transaction, "success");
+
         if ($event->transaction instanceof TransferTransaction) {
             $this->handleTransferTransaction($event->transaction);
             return;
@@ -289,5 +293,10 @@ final class EventListener implements Listener
                 default => throw new LogicException("Invalid update mode " . $event->transaction->mode),
             };
         }
+    }
+
+    public function onTransactionFail(TransactionFailEvent $event): void
+    {
+        AuditLogRecorder::record($this->plugin, $event->transaction, "failure");
     }
 }

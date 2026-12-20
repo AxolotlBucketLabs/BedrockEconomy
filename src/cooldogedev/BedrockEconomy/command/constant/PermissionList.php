@@ -35,6 +35,8 @@ final class PermissionList
     public const COMMAND_BALANCE_PERMISSION = "bedrockeconomy.command.balance";
     public const COMMAND_PAY_PERMISSION = "bedrockeconomy.command.pay";
     public const COMMAND_RICH_PERMISSION = "bedrockeconomy.command.rich";
+    public const COMMAND_AUDIT_LOG_PERMISSION = "bedrockeconomy.command.auditlog";
+    public const COMMAND_AUDIT_LOG_OTHER_PERMISSION = "bedrockeconomy.command.auditlog.other";
 
     public const COMMAND_ADD_BALANCE_PERMISSION = "bedrockeconomy.command.addbalance";
     public const COMMAND_REMOVE_BALANCE_PERMISSION = "bedrockeconomy.command.removebalance";

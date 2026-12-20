@@ -35,20 +35,24 @@ use cooldogedev\BedrockEconomy\api\util\ClosureContext;
 use cooldogedev\BedrockEconomy\command\admin\AddBalanceCommand;
 use cooldogedev\BedrockEconomy\command\admin\RemoveBalanceCommand;
 use cooldogedev\BedrockEconomy\command\admin\SetBalanceCommand;
+use cooldogedev\BedrockEconomy\command\AuditLogCommand;
 use cooldogedev\BedrockEconomy\command\BalanceCommand;
 use cooldogedev\BedrockEconomy\command\PayCommand;
 use cooldogedev\BedrockEconomy\command\RichCommand;
 use cooldogedev\BedrockEconomy\currency\Currency;
 use cooldogedev\BedrockEconomy\currency\CurrencyManager;
+use cooldogedev\BedrockEconomy\database\audit\AuditLogManager;
 use cooldogedev\BedrockEconomy\database\cache\GlobalCache;
 use cooldogedev\BedrockEconomy\database\migration\MigrationRegistry;
 use cooldogedev\BedrockEconomy\database\QueryManager;
 use cooldogedev\BedrockEconomy\language\LanguageManager;
 use cooldogedev\libSQL\ConnectionPool;
+use cooldogedev\libSQL\exception\SQLException;
 use CortexPE\Commando\PacketHooker;
 use JsonException;
 use pocketmine\plugin\PluginBase;
 use pocketmine\promise\Promise;
+use pocketmine\promise\PromiseResolver;
 use pocketmine\scheduler\ClosureTask;
 use pocketmine\utils\SingletonTrait;
 use pocketmine\utils\TextFormat;
@@ -71,6 +75,8 @@ final class BedrockEconomy extends PluginBase
     private array $migrationInfo;
 
     private bool $ready = false;
+    /** @var Promise<null> */
+    private Promise $auditLogReadyPromise;
 
     protected function onLoad(): void
     {
@@ -122,13 +128,29 @@ final class BedrockEconomy extends PluginBase
 
         GlobalCache::init();
         QueryManager::init($this->currency->code, $this->getConfig()->getNested("database.provider") === "mysql");
+        $isMySQL = $this->getConfig()->getNested("database.provider") === "mysql";
+        AuditLogManager::init($this->currency->code, $isMySQL);
+        /** @var PromiseResolver<null> $auditLogResolver */
+        $auditLogResolver = new PromiseResolver();
+        $this->auditLogReadyPromise = $auditLogResolver->getPromise();
+        AuditLogManager::TABLE()->execute(
+            onSuccess: static function () use ($auditLogResolver): void {
+                AuditLogManager::setReady(true);
+                $auditLogResolver->resolve(null);
+            },
+            onFail: function (SQLException $exception) use ($auditLogResolver): void {
+                AuditLogManager::setReady(false);
+                $this->getLogger()->warning("Failed to initialize the economy audit log: " . $exception->getMessage());
+                $auditLogResolver->resolve(null);
+            },
+        );
         QueryManager::TABLE()->execute();
 
         $this->getScheduler()->scheduleDelayedTask(
             task: new ClosureTask(
                 function (): void {
                     [$oldVersion, $oldProvider] = $this->migrationInfo;
-                    $promises = [];
+                    $promises = [$this->auditLogReadyPromise];
 
                     foreach (MigrationRegistry::get($oldVersion) as $migrationClass) {
                         $migration = MigrationRegistry::create($migrationClass, $this);
@@ -136,11 +158,6 @@ final class BedrockEconomy extends PluginBase
                         if ($promise !== null) {
                             $promises[] = $promise;
                         }
-                    }
-
-                    if (count($promises) === 0) {
-                        $this->ready = true;
-                        return;
                     }
 
                     Promise::all($promises)->onCompletion(
@@ -234,6 +251,7 @@ final class BedrockEconomy extends PluginBase
 
             $command = match ($key) {
                 "balance" => new BalanceCommand($this, $name, $description, $validatedAliases),
+                "audit-log" => new AuditLogCommand($this, $name, $description, $validatedAliases),
                 "pay" => new PayCommand($this, $name, $description, $validatedAliases),
                 "rich" => new RichCommand($this, $name, $description, $validatedAliases),
                 "add-balance" => new AddBalanceCommand($this, $name, $description, $validatedAliases),

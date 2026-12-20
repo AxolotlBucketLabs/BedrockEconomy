@@ -18,6 +18,7 @@ BedrockEconomy is an economy plugin for Axolotl-PM with asynchronous SQLite and 
 | Command | Description | Permission |
 | --- | --- | --- |
 | `/balance [player]` | Show a balance | `bedrockeconomy.command.balance` |
+| `/auditlog [player] [page]` | Show a player's economy audit log | `bedrockeconomy.command.auditlog` |
 | `/pay <player> <amount>` | Send money to another player | `bedrockeconomy.command.pay` |
 | `/rich [page]` | Show the balance leaderboard | `bedrockeconomy.command.rich` |
 | `/addbalance <player> <amount>` | Add money to a player's balance | `bedrockeconomy.command.addbalance` |
@@ -25,6 +26,8 @@ BedrockEconomy is an economy plugin for Axolotl-PM with asynchronous SQLite and 
 | `/setbalance <player> <amount>` | Set a player's balance | `bedrockeconomy.command.setbalance` |
 
 The three balance administration commands are available to operators by default. Player commands are available to everyone by default. Amounts accept up to two fractional digits when `currency.decimals` is enabled.
+
+`/auditlog` shows your own records by default. Viewing another player's records requires `bedrockeconomy.command.auditlog.other` (operator by default). Records include successful and failed economy transaction events, the action, actor, affected accounts, amount, and UTC timestamp. Calls through the public API without an actor identity are marked as `API`.
 
 ## Configuration
 
@@ -48,7 +51,7 @@ database:
     path: players.db
 ```
 
-Set `database.provider` to `mysql` and fill in `database.mysql` to use MySQL. `cache.invalidation` controls periodic cache refreshes; use `0` to disable them. Upgrading the config version preserves the existing settings.
+Set `database.provider` to `mysql` and fill in `database.mysql` to use MySQL. `cache.invalidation` controls periodic cache refreshes. Set it to `0` to disable refreshes. Upgrading the config version preserves the existing settings.
 
 ## ScoreHud
 
@@ -78,6 +81,8 @@ Await::f2c(function () use ($xuid, $username): Generator {
 ```
 
 Use `BedrockEconomyAPI::CLOSURE()` when a callback-based API fits better. Database failures and missing accounts are reported through the API's exception and callback types.
+
+The `add`, `subtract`, and `set` methods accept an optional final actor argument with `xuid` and `username` fields. Supply it when an API caller should appear by name in the audit log. Omitting it records the actor as `API`. The `pay` command records the paying player as the actor.
 
 ## Languages
 

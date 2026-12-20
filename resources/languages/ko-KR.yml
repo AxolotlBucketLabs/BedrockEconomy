@@ -17,6 +17,17 @@ balance.set: "&a{player}님의 잔액을 &e{amount}&a으로 설정했습니다."
 rich.header: "&a잔액 순위:"
 rich.entry: "&e{position}위. &a{player} - &e{amount}"
 rich.footer: "&a현재 순위는 &e#{position}&a입니다."
+error.permission: "&c이 작업을 수행할 권한이 없습니다."
+audit.no_records: "&c이 플레이어의 감사 기록이 없습니다."
+audit.header: "&a{player} 감사 로그 (페이지 {page}):"
+audit.entry: "&7{time} &8| &e{action} &8| &f{actor} → {player}{recipient} &8| &f{amount} &8| {status}"
+audit.more: "&7이전 기록: /auditlog {player} {page}"
+audit.action.transfer: 송금
+audit.action.add: 잔액 추가
+audit.action.subtract: 잔액 차감
+audit.action.set: 잔액 설정
+audit.status.success: "&a성공"
+audit.status.failure: "&c실패"
 commands:
   balance:
     name: balance
@@ -47,5 +58,10 @@ commands:
     name: setbalance
     description: 플레이어의 잔액을 설정합니다
     usage: "&c사용법: /setbalance <player: string> <amount: number>"
+    aliases: [ ]
+  audit-log:
+    name: auditlog
+    description: 플레이어의 경제 감사 로그를 표시합니다
+    usage: "&c사용법: /auditlog [player: string] [page: number]"
     aliases: [ ]
 ...

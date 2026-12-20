@@ -17,6 +17,17 @@ balance.set: "&a你將 {player} 的餘額設為 &e{amount}&a。"
 rich.header: "&a餘額排行榜："
 rich.entry: "&e{position}. &a{player} - &e{amount}"
 rich.footer: "&a你目前的排名是 &e#{position}&a。"
+error.permission: "&c你沒有權限執行此操作。"
+audit.no_records: "&c該玩家沒有稽核紀錄。"
+audit.header: "&a{player} 的稽核紀錄（第 {page} 頁）："
+audit.entry: "&7{time} &8| &e{action} &8| &f{actor} → {player}{recipient} &8| &f{amount} &8| {status}"
+audit.more: "&7較早的紀錄：/auditlog {player} {page}"
+audit.action.transfer: 轉帳
+audit.action.add: 增加餘額
+audit.action.subtract: 扣除餘額
+audit.action.set: 設定餘額
+audit.status.success: "&a成功"
+audit.status.failure: "&c失敗"
 commands:
   balance:
     name: balance
@@ -47,5 +58,10 @@ commands:
     name: setbalance
     description: 設定玩家的餘額
     usage: "&c用法：/setbalance <player: string> <amount: number>"
+    aliases: [ ]
+  audit-log:
+    name: auditlog
+    description: 顯示玩家的經濟稽核紀錄
+    usage: "&c用法：/auditlog [玩家: string] [頁碼: number]"
     aliases: [ ]
 ...

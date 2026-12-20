@@ -17,6 +17,17 @@ balance.set: "&aВи встановили баланс гравця {player} н�
 rich.header: "&aГравці з найбільшим балансом:"
 rich.entry: "&e{position}. &a{player} - &e{amount}"
 rich.footer: "&aВаше поточне місце: &e#{position}&a."
+error.permission: "&cУ вас немає дозволу на цю дію."
+audit.no_records: "&cДля цього гравця немає записів аудиту."
+audit.header: "&aЖурнал аудиту гравця {player} (сторінка {page}):"
+audit.entry: "&7{time} &8| &e{action} &8| &f{actor} → {player}{recipient} &8| &f{amount} &8| {status}"
+audit.more: "&7Старіші записи: /auditlog {player} {page}"
+audit.action.transfer: Переказ
+audit.action.add: Баланс збільшено
+audit.action.subtract: Баланс зменшено
+audit.action.set: Баланс встановлено
+audit.status.success: "&aУспішно"
+audit.status.failure: "&cНе вдалося"
 commands:
   balance:
     name: balance
@@ -47,5 +58,10 @@ commands:
     name: setbalance
     description: Встановлює баланс гравця
     usage: "&cВикористання: /setbalance <player: string> <amount: number>"
+    aliases: [ ]
+  audit-log:
+    name: auditlog
+    description: Показує журнал аудиту економіки гравця
+    usage: "&cВикористання: /auditlog [гравець: string] [сторінка: number]"
     aliases: [ ]
 ...

@@ -35,4 +35,10 @@ final class TranslationKeys
     public const AMOUNT = "{amount}";
     public const PLAYER = "{player}";
     public const POSITION = "{position}";
+    public const PAGE = "{page}";
+    public const TIME = "{time}";
+    public const ACTION = "{action}";
+    public const ACTOR = "{actor}";
+    public const RECIPIENT = "{recipient}";
+    public const STATUS = "{status}";
 }

@@ -138,9 +138,10 @@ final class ClosureAPI extends BaseAPI
     }
 
     /** @param Closure(bool): mixed|Closure(): mixed $onSuccess @param Closure(SQLException): mixed|Closure(): mixed $onError */
-    public function add(string $xuid, string $username, int $amount, int $decimals, Closure $onSuccess, Closure $onError): void
+    /** @param array{xuid: string, username: string}|null $actor */
+    public function add(string $xuid, string $username, int $amount, int $decimals, Closure $onSuccess, Closure $onError, ?array $actor = null): void
     {
-        $transaction = new UpdateTransaction($username, $xuid, UpdateMode::ADD, $amount, $decimals);
+        $transaction = new UpdateTransaction($username, $xuid, UpdateMode::ADD, $amount, $decimals, $actor);
 
         $event = new TransactionSubmitEvent($transaction);
         $event->call();
@@ -156,9 +157,10 @@ final class ClosureAPI extends BaseAPI
     }
 
     /** @param Closure(bool): mixed|Closure(): mixed $onSuccess @param Closure(SQLException): mixed|Closure(): mixed $onError */
-    public function subtract(string $xuid, string $username, int $amount, int $decimals, Closure $onSuccess, Closure $onError): void
+    /** @param array{xuid: string, username: string}|null $actor */
+    public function subtract(string $xuid, string $username, int $amount, int $decimals, Closure $onSuccess, Closure $onError, ?array $actor = null): void
     {
-        $transaction = new UpdateTransaction($username, $xuid, UpdateMode::SUBTRACT, $amount, $decimals);
+        $transaction = new UpdateTransaction($username, $xuid, UpdateMode::SUBTRACT, $amount, $decimals, $actor);
 
         $event = new TransactionSubmitEvent($transaction);
         $event->call();
@@ -174,9 +176,10 @@ final class ClosureAPI extends BaseAPI
     }
 
     /** @param Closure(bool): mixed|Closure(): mixed $onSuccess @param Closure(SQLException): mixed|Closure(): mixed $onError */
-    public function set(string $xuid, string $username, int $amount, int $decimals, Closure $onSuccess, Closure $onError): void
+    /** @param array{xuid: string, username: string}|null $actor */
+    public function set(string $xuid, string $username, int $amount, int $decimals, Closure $onSuccess, Closure $onError, ?array $actor = null): void
     {
-        $transaction = new UpdateTransaction($username, $xuid, UpdateMode::SET, $amount, $decimals);
+        $transaction = new UpdateTransaction($username, $xuid, UpdateMode::SET, $amount, $decimals, $actor);
 
         $event = new TransactionSubmitEvent($transaction);
         $event->call();

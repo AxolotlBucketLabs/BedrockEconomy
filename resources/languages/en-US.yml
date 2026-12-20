@@ -26,6 +26,17 @@ rich.header: "&aTop balances:"
 rich.entry: "&e{position}. &a{player} - &e{amount}"
 rich.footer: "&aYou are currently ranked &e#{position}&a."
 
+error.permission: "&cYou do not have permission to do that."
+audit.no_records: "&cThere are no audit records for this player."
+audit.header: "&aAudit log for {player} (page {page}):"
+audit.entry: "&7{time} &8| &e{action} &8| &f{actor} → {player}{recipient} &8| &f{amount} &8| {status}"
+audit.more: "&7Older records: /auditlog {player} {page}"
+audit.action.transfer: Transfer
+audit.action.add: Balance increased
+audit.action.subtract: Balance reduced
+audit.action.set: Balance set
+audit.status.success: "&aSucceeded"
+audit.status.failure: "&cFailed"
 commands:
   balance:
     name: balance
@@ -56,5 +67,10 @@ commands:
     name: setbalance
     description: Sets the balance of a user
     usage: "&cUsage /setbalance <player: string> <amount: number>"
+    aliases: [ ]
+  audit-log:
+    name: auditlog
+    description: Displays a player's economy audit log
+    usage: "&cUsage: /auditlog [player: string] [page: number]"
     aliases: [ ]
 ...

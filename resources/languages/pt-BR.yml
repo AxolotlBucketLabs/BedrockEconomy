@@ -17,6 +17,17 @@ balance.set: "&aO saldo de {player} agora é &e{amount}&a."
 rich.header: "&aMaiores saldos:"
 rich.entry: "&e{position}. &a{player} - &e{amount}"
 rich.footer: "&aSua posição atual é &e#{position}&a."
+error.permission: "&cVocê não tem permissão para fazer isso."
+audit.no_records: "&cNão há registros de auditoria para este jogador."
+audit.header: "&aRegistro de auditoria de {player} (página {page}):"
+audit.entry: "&7{time} &8| &e{action} &8| &f{actor} → {player}{recipient} &8| &f{amount} &8| {status}"
+audit.more: "&7Registros anteriores: /auditlog {player} {page}"
+audit.action.transfer: Transferência
+audit.action.add: Saldo aumentado
+audit.action.subtract: Saldo reduzido
+audit.action.set: Saldo definido
+audit.status.success: "&aConcluído"
+audit.status.failure: "&cFalhou"
 commands:
   balance:
     name: balance
@@ -47,5 +58,10 @@ commands:
     name: setbalance
     description: Define o saldo de um jogador
     usage: "&cUso: /setbalance <player: string> <amount: number>"
+    aliases: [ ]
+  audit-log:
+    name: auditlog
+    description: Exibe o registro de auditoria econômica de um jogador
+    usage: "&cUso: /auditlog [jogador: string] [página: number]"
     aliases: [ ]
 ...

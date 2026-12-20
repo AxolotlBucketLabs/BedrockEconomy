@@ -124,28 +124,31 @@ final class AsyncAPI extends BaseAPI
     }
 
     /** @return Generator<mixed, mixed, mixed, bool> */
-    public function add(string $xuid, string $username, int $amount, int $decimals): Generator
+    /** @param array{xuid: string, username: string}|null $actor */
+    public function add(string $xuid, string $username, int $amount, int $decimals, ?array $actor = null): Generator
     {
         $result = yield from Await::promise(
-            static fn (Closure $resolve, Closure $reject) => BedrockEconomyAPI::CLOSURE()->add($xuid, $username, $amount, $decimals, $resolve, static fn (SQLException $error) => $reject($error))
+            static fn (Closure $resolve, Closure $reject) => BedrockEconomyAPI::CLOSURE()->add($xuid, $username, $amount, $decimals, $resolve, static fn (SQLException $error) => $reject($error), $actor)
         );
         return self::normalizeSuccess($result);
     }
 
     /** @return Generator<mixed, mixed, mixed, bool> */
-    public function subtract(string $xuid, string $username, int $amount, int $decimals): Generator
+    /** @param array{xuid: string, username: string}|null $actor */
+    public function subtract(string $xuid, string $username, int $amount, int $decimals, ?array $actor = null): Generator
     {
         $result = yield from Await::promise(
-            static fn (Closure $resolve, Closure $reject) => BedrockEconomyAPI::CLOSURE()->subtract($xuid, $username, $amount, $decimals, $resolve, static fn (SQLException $error) => $reject($error))
+            static fn (Closure $resolve, Closure $reject) => BedrockEconomyAPI::CLOSURE()->subtract($xuid, $username, $amount, $decimals, $resolve, static fn (SQLException $error) => $reject($error), $actor)
         );
         return self::normalizeSuccess($result);
     }
 
     /** @return Generator<mixed, mixed, mixed, bool> */
-    public function set(string $xuid, string $username, int $amount, int $decimals): Generator
+    /** @param array{xuid: string, username: string}|null $actor */
+    public function set(string $xuid, string $username, int $amount, int $decimals, ?array $actor = null): Generator
     {
         $result = yield from Await::promise(
-            static fn (Closure $resolve, Closure $reject) => BedrockEconomyAPI::CLOSURE()->set($xuid, $username, $amount, $decimals, $resolve, static fn (SQLException $error) => $reject($error))
+            static fn (Closure $resolve, Closure $reject) => BedrockEconomyAPI::CLOSURE()->set($xuid, $username, $amount, $decimals, $resolve, static fn (SQLException $error) => $reject($error), $actor)
         );
         return self::normalizeSuccess($result);
     }

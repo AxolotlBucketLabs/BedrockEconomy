@@ -17,6 +17,17 @@ balance.set: "&aLe solde de {player} est maintenant de &e{amount}&a."
 rich.header: "&aSoldes les plus élevés :"
 rich.entry: "&e{position}. &a{player} - &e{amount}"
 rich.footer: "&aVotre rang actuel est &e#{position}&a."
+error.permission: "&cVous n'avez pas la permission d'effectuer cette action."
+audit.no_records: "&cAucune entrée d'audit pour ce joueur."
+audit.header: "&aJournal d'audit de {player} (page {page}) :"
+audit.entry: "&7{time} &8| &e{action} &8| &f{actor} → {player}{recipient} &8| &f{amount} &8| {status}"
+audit.more: "&7Entrées plus anciennes : /auditlog {player} {page}"
+audit.action.transfer: Transfert
+audit.action.add: Solde augmenté
+audit.action.subtract: Solde diminué
+audit.action.set: Solde défini
+audit.status.success: "&aRéussi"
+audit.status.failure: "&cÉchec"
 commands:
   balance:
     name: balance
@@ -47,5 +58,10 @@ commands:
     name: setbalance
     description: Définit le solde d'un joueur
     usage: "&cUtilisation : /setbalance <player: string> <amount: number>"
+    aliases: [ ]
+  audit-log:
+    name: auditlog
+    description: Affiche le journal d'audit économique d'un joueur
+    usage: "&cUtilisation : /auditlog [joueur : string] [page : number]"
     aliases: [ ]
 ...
