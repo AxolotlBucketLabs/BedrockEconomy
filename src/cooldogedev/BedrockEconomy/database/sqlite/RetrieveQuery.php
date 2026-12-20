@@ -46,7 +46,7 @@ final class RetrieveQuery extends SQLiteQuery
      */
     public function onRun(SQLite3 $connection): void
     {
-        $statement = $this->prepareStatement($connection, "SELECT *, ROW_NUMBER() OVER (ORDER BY amount) as position FROM " . $this->table . " WHERE xuid = ? OR username = ?");
+        $statement = $this->prepareStatement($connection, "SELECT *, (SELECT COUNT(*) FROM " . $this->table . " WHERE amount > t.amount) + 1 AS position FROM " . $this->table . " t WHERE xuid = ? OR username = ?");
         $this->bindParameter($connection, $statement, 1, $this->xuid);
         $this->bindParameter($connection, $statement, 2, $this->username);
 

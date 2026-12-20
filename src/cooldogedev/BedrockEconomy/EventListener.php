@@ -220,14 +220,7 @@ final class EventListener implements Listener
                 if ($data === null) {
                     try {
                         yield from BedrockEconomyAPI::ASYNC()->insert($playerInfo->getXuid(), $playerInfo->getUsername(), $this->plugin->getCurrency()->defaultAmount, $this->plugin->getCurrency()->defaultDecimals);
-
-                        $data = [
-                            "xuid" => $playerInfo->getXuid(),
-                            "username" => $playerInfo->getUsername(),
-                            "amount" => $this->plugin->getCurrency()->defaultAmount,
-                            "decimals" => $this->plugin->getCurrency()->defaultDecimals,
-                            "position" => 0,
-                        ];
+                        $data = yield from BedrockEconomyAPI::ASYNC()->get($playerInfo->getXuid(), $playerInfo->getUsername());
 
                         $this->plugin->getLogger()->debug("Created account for " . $playerInfo->getUsername() . " with balance of " . $data["amount"] . "." . $data["decimals"]);
                     } catch (RecordAlreadyExistsException) {
