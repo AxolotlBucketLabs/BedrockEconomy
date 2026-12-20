@@ -33,6 +33,8 @@ namespace cooldogedev\BedrockEconomy\language;
 use cooldogedev\BedrockEconomy\BedrockEconomy;
 use pocketmine\utils\TextFormat;
 use RuntimeException;
+use function array_replace_recursive;
+use function file_get_contents;
 use function is_array;
 use function is_string;
 use function str_replace;
@@ -75,12 +77,18 @@ final class LanguageManager
         }
 
         LanguageManager::$language = $language;
-        $translations = yaml_parse_file(
+        $embeddedContent = file_get_contents($plugin->getResourcePath("languages" . DIRECTORY_SEPARATOR . $language . ".yml"));
+        if (!is_string($embeddedContent)) {
+            throw new RuntimeException("Could not read embedded language file for " . $language);
+        }
+        $embeddedTranslations = yaml_parse($embeddedContent);
+        $userTranslations = yaml_parse_file(
             $languagesFolder . DIRECTORY_SEPARATOR . $language . ".yml"
         );
-        if (!is_array($translations)) {
+        if (!is_array($embeddedTranslations) || !is_array($userTranslations)) {
             throw new RuntimeException("Could not load language file for " . $language);
         }
+        $translations = array_replace_recursive($embeddedTranslations, $userTranslations);
         $normalizedTranslations = [];
         foreach ($translations as $key => $value) {
             if (is_string($key)) {
