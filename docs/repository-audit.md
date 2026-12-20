@@ -38,12 +38,12 @@ The IDs below cover all 96 closed issues in the snapshot. Reports were checked a
 | [#144](https://github.com/cooldogepm/BedrockEconomy/pull/144) | Open | Replaced Pharynx and Ubuntu 20.04 with an Ubuntu 24.04 DevTools `@latest` workflow that runs PHPStan `max` and uploads the PHAR. |
 | [#143](https://github.com/cooldogepm/BedrockEconomy/pull/143) | Open | Its PM API 5.36 floor is superseded by the local 5.53.0 target and manifest. |
 | [#140](https://github.com/cooldogepm/BedrockEconomy/pull/140) | Open | Russian and Ukrainian are present in the 14 locale set. |
-| [#139](https://github.com/cooldogepm/BedrockEconomy/pull/139) | Open | Correct MySQL binding is in the local libSQL history, including commit `b8c8947`. MySQL runtime testing remains unavailable. |
+| [#139](https://github.com/cooldogepm/BedrockEconomy/pull/139) | Open | This PR corrects `InsertionQuery.php` to bind three string parameters for its three insert values. The current BedrockEconomy file already uses `bindParameters(..., "sss", ...)` with three values. MySQL runtime testing remains unavailable. |
 | [#138](https://github.com/cooldogepm/BedrockEconomy/pull/138) | Open | Turkish is already present in the 14 locale set. |
 | [#136](https://github.com/cooldogepm/BedrockEconomy/pull/136) | Merged | Vietnamese localization is present. |
-| [#112](https://github.com/cooldogepm/BedrockEconomy/pull/112) | Closed unmerged | The current command base implements Commando's permission method. No patch from this PR is needed. |
-| [#109](https://github.com/cooldogepm/BedrockEconomy/pull/109) | Merged | The v4 architecture is the current baseline. |
-| [#107](https://github.com/cooldogepm/BedrockEconomy/pull/107) | Merged | Virion v3 is used by the current local build. |
+| [#112](https://github.com/cooldogepm/BedrockEconomy/pull/112) | Closed unmerged | This rewrites six command classes to add `getPermission()`. The current commands extend Commando 3.3.2, use its `setPermission()`/`getPermissions()` model, and passed BES permission checks. The legacy method is not needed in this command architecture. |
+| [#109](https://github.com/cooldogepm/BedrockEconomy/pull/109) | Merged | This is the v4 rewrite: it reorganized the API, commands, and database code and removed older account manager/add-on structure. The current checkout is based on that architecture; the audit log is integrated into it. |
+| [#107](https://github.com/cooldogepm/BedrockEconomy/pull/107) | Merged | This moved dependencies to virion v3 and added Composer/build wiring. The local build uses v3 virions; the old Pharynx workflow was replaced by the DevTools `@latest` workflow. |
 | [#94](https://github.com/cooldogepm/BedrockEconomy/pull/94) | Merged | Turkish localization is present. |
 | [#84](https://github.com/cooldogepm/BedrockEconomy/pull/84) | Merged | Chinese error translation is present. |
 | [#77](https://github.com/cooldogepm/BedrockEconomy/pull/77) | Merged | French localization is present. |
@@ -57,7 +57,7 @@ The IDs below cover all 96 closed issues in the snapshot. Reports were checked a
 | [#48](https://github.com/cooldogepm/BedrockEconomy/pull/48) | Merged | Japanese localization is present. |
 | [#47](https://github.com/cooldogepm/BedrockEconomy/pull/47) | Merged | Swiss German localization is present. |
 | [#45](https://github.com/cooldogepm/BedrockEconomy/pull/45) | Merged | Indonesian localization is present. |
-| [#44](https://github.com/cooldogepm/BedrockEconomy/pull/44) | Closed unmerged | Superseded by the merged Swiss German translation. |
+| [#44](https://github.com/cooldogepm/BedrockEconomy/pull/44) | Closed unmerged | This is an older branch-wide 2.x update with command, balance, ScoreHud, translation, and README changes. Its code is superseded by the v4 rewrite in #109; the Swiss German locale was separately merged as #47. |
 | [#42](https://github.com/cooldogepm/BedrockEconomy/pull/42) | Merged | Its README meme is not relevant to the current operator documentation. |
 | [#37](https://github.com/cooldogepm/BedrockEconomy/pull/37) | Merged | Translation corrections are present in the current locales. |
 | [#31](https://github.com/cooldogepm/BedrockEconomy/pull/31) | Merged | Vietnamese updates are present. |
@@ -89,3 +89,4 @@ BES exercised all seven commands with success, permission denial, missing or inv
 - `e62693b` preserves embedded locale defaults for existing saved language files.
 - `497a63a` adds actor-aware economy audit records and the `/auditlog` command.
 - `875cde1` migrates the build workflow to DevTools `@latest` and PHPStan `max`.
+- `3775c7f` records the full issue and pull request audit snapshot.
