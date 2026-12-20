@@ -36,11 +36,10 @@ use cooldogedev\BedrockEconomy\language\KnownMessages;
 use cooldogedev\BedrockEconomy\language\LanguageManager;
 use cooldogedev\BedrockEconomy\language\TranslationKeys;
 use CortexPE\Commando\args\IntegerArgument;
-use CortexPE\Commando\BaseCommand;
 use pocketmine\command\CommandSender;
 use function max;
 
-final class RichCommand extends BaseCommand
+final class RichCommand extends EconomyCommand
 {
     private const ARGUMENT_PAGE = "page";
     private const DEFAULT_LIMIT = 10;
@@ -52,6 +51,7 @@ final class RichCommand extends BaseCommand
         $this->registerArgument(0, new IntegerArgument(RichCommand::ARGUMENT_PAGE, true));
     }
 
+    /** @param array{page?: int} $args */
     public function onRun(CommandSender $sender, string $aliasUsed, array $args): void
     {
         if (!$this->getOwningPlugin()->isReady()) {

@@ -40,13 +40,12 @@ use cooldogedev\BedrockEconomy\language\LanguageManager;
 use cooldogedev\BedrockEconomy\language\TranslationKeys;
 use cooldogedev\libSQL\exception\SQLException;
 use CortexPE\Commando\args\RawStringArgument;
-use CortexPE\Commando\BaseCommand;
 use Generator;
 use pocketmine\command\CommandSender;
 use pocketmine\player\Player;
 use SOFe\AwaitGenerator\Await;
 
-final class BalanceCommand extends BaseCommand
+final class BalanceCommand extends EconomyCommand
 {
     private const ARGUMENT_PLAYER = "player";
 
@@ -57,6 +56,7 @@ final class BalanceCommand extends BaseCommand
         $this->registerArgument(0, new RawStringArgument(BalanceCommand::ARGUMENT_PLAYER, true));
     }
 
+    /** @param array{player?: string} $args */
     public function onRun(CommandSender $sender, string $aliasUsed, array $args): void
     {
         if (!$this->getOwningPlugin()->isReady()) {
