@@ -32,6 +32,10 @@ namespace cooldogedev\BedrockEconomy\language;
 
 use cooldogedev\BedrockEconomy\BedrockEconomy;
 use pocketmine\utils\TextFormat;
+use RuntimeException;
+use function is_array;
+use function is_string;
+use function str_replace;
 
 final class LanguageManager
 {
@@ -40,10 +44,21 @@ final class LanguageManager
         "de-CH",
         "en-US",
         "es-ES",
-        "vi-VN"
+        "fr-FR",
+        "id-ID",
+        "ja-JP",
+        "ko-KR",
+        "pt-BR",
+        "ru-RU",
+        "tr-TR",
+        "uk-UA",
+        "vi-VN",
+        "zh-CN",
+        "zh-TW",
     ];
 
     private static string $language;
+    /** @var array<string, mixed> */
     private static array $translations;
 
     public static function init(BedrockEconomy $plugin, ?string $language): void
@@ -60,21 +75,45 @@ final class LanguageManager
         }
 
         LanguageManager::$language = $language;
-        LanguageManager::$translations = yaml_parse_file(
+        $translations = yaml_parse_file(
             $languagesFolder . DIRECTORY_SEPARATOR . $language . ".yml"
         );
+        if (!is_array($translations)) {
+            throw new RuntimeException("Could not load language file for " . $language);
+        }
+        $normalizedTranslations = [];
+        foreach ($translations as $key => $value) {
+            if (is_string($key)) {
+                $normalizedTranslations[$key] = $value;
+            }
+        }
+        LanguageManager::$translations = $normalizedTranslations;
     }
 
+    /** @param array<string, string|int|float> $variables */
     public static function getString(string $translation, array $variables = []): string
     {
-        return isset(LanguageManager::$translations[$translation]) ?
-            TextFormat::colorize(LanguageManager::translate($translation, $variables)) :
-            "Translation not found: " . $translation;
+        $value = LanguageManager::$translations[$translation] ?? null;
+        if (!is_string($value)) {
+            return "Translation not found: " . $translation;
+        }
+        return TextFormat::colorize(LanguageManager::translate($value, $variables));
     }
 
-    public static function getArray(string $translation): ?array
+    /** @return array<string, mixed> */
+    public static function getArray(string $translation): array
     {
-        return (array)LanguageManager::$translations[$translation] ?? null;
+        $value = LanguageManager::$translations[$translation] ?? null;
+        if (!is_array($value)) {
+            return [];
+        }
+        $result = [];
+        foreach ($value as $key => $entry) {
+            if (is_string($key)) {
+                $result[$key] = $entry;
+            }
+        }
+        return $result;
     }
 
     public static function getLanguage(): string
@@ -82,8 +121,15 @@ final class LanguageManager
         return LanguageManager::$language;
     }
 
+    /** @param array<string, string|int|float> $variables */
     private static function translate(string $translation, array $variables = []): string
     {
-        return str_replace(array_keys($variables), array_values($variables), LanguageManager::$translations[$translation]);
+        $search = [];
+        $replace = [];
+        foreach ($variables as $key => $value) {
+            $search[] = "{" . $key . "}";
+            $replace[] = (string)$value;
+        }
+        return str_replace($search, $replace, $translation);
     }
 }
