@@ -1,281 +1,99 @@
 # BedrockEconomy
-BedrockEconomy is an economy plugin made for PocketMine-MP focused on stability and simplicity.
-<br>
-## Table of Contents
 
-- [Commands](#commands)
-- [Features](#features)
-- [Examples](#examples)
-  - [Retrieving a Player's Balance](#retrieving-a-players-balance)
-  - [Retrieving Multiple Player Balances](#retrieving-multiple-player-balances)
-  - [Adding Funds to a Player's Balance](#adding-funds-to-a-players-balance)
-  - [Subtracting Funds from a Player's Balance](#subtracting-funds-from-a-players-balance)
-  - [Transferring Funds Between Players](#transferring-funds-between-players)
-- [Tools](#tools)
-- [License](#license)
+BedrockEconomy is an economy plugin for Axolotl-PM with asynchronous SQLite and MySQL storage, a balance API, and built-in ScoreHud tags.
+
+[![Axolotl-PM 5.53.0](https://img.shields.io/badge/Axolotl--PM-5.53.0-2ea44f)](https://github.com/axolotl-pm/PocketMine-MP/releases/latest)
+[![PHPStan max](https://img.shields.io/badge/PHPStan-max-2ea44f)](https://phpstan.org/)
+[![DevTools latest](https://img.shields.io/badge/build-DevTools%20%40latest-6f42c1)](https://github.com/AxolotlBucketLabs/DevTools/releases/latest)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+## Requirements
+
+- Axolotl-PM. The project is checked against release 5.53.0.
+- PHP 8.4 with the extensions required by Axolotl-PM, including `mysqli`, `sqlite3`, `igbinary`, and `yaml`.
+- DevTools for building the plugin PHAR.
 
 ## Commands
-| Name          | Description | Usage                                             | Permission                             |
-|---------------| ----------- |---------------------------------------------------|----------------------------------------|
-| balance       | Show your and others balance | `balance [player: string]`                        | `bedrockeconomy.command.balance`       |
-| pay           | Pay others with your balance | `pay <player: string> <amount: number>`           | `bedrockeconomy.command.pay`           |
-| rich          | View the top balances | `rich [page: number]`                             | `bedrockeconomy.command.rich`          |
-| addbalance    | Add points to others balance | `addbalance <player: string> <amount: number>`    | `bedrockeconomy.command.addbalance`    |
-| removebalance | Remove points from others balance | `removebalance <player: string> <amount: number>` | `bedrockeconomy.command.removebalance` |
-| setbalance    | Set others balance | `setbalance <player: string> <balance: number>`   | `bedrockeconomy.command.setbalance`    |
 
-## Features
-- [x] MySQL Database
-- [x] SQLite Database
-- [x] Async API
-- [x] Closure API
-- [x] Customizable
-- [x] Easy to use
-- [x] Lightweight
-- [x] Fast and efficient
-- [x] Cache system
+| Command | Description | Permission |
+| --- | --- | --- |
+| `/balance [player]` | Show a balance | `bedrockeconomy.command.balance` |
+| `/pay <player> <amount>` | Send money to another player | `bedrockeconomy.command.pay` |
+| `/rich [page]` | Show the balance leaderboard | `bedrockeconomy.command.rich` |
+| `/addbalance <player> <amount>` | Add money to a player's balance | `bedrockeconomy.command.addbalance` |
+| `/removebalance <player> <amount>` | Subtract money from a player's balance | `bedrockeconomy.command.removebalance` |
+| `/setbalance <player> <amount>` | Set a player's balance | `bedrockeconomy.command.setbalance` |
 
-## Examples
+The three balance administration commands are available to operators by default. Player commands are available to everyone by default. Amounts accept up to two fractional digits when `currency.decimals` is enabled.
 
-### Retrieving a Player's Balance
+## Configuration
 
-You can retrieve a player's balance using the `get` method. Here's an example:
+The plugin saves its configuration to `plugin_data/BedrockEconomy/config.yml`. It supports SQLite and MySQL. SQLite is selected by default.
 
-```php
-BedrockEconomyAPI::CLOSURE()->get(
-    xuid: "123456789",
-    username: "Doge",
-    onSuccess: static function (array $result): void {
-        echo "Balance: " . $result["amount"] . " Decimals: " . $result["decimals"] . " Position: " . $result["position"];
-    },
-    onError: static function (SQLException $exception): void {
-        if ($exception instanceof RecordNotFoundException) {
-            echo "Record not found";
-            return;
-        }
+```yaml
+currency:
+  name: United States Dollar
+  code: USD
+  symbol: $
+  formatter: compact
+  default:
+    amount: 0
+    decimals: 0
+  decimals: false
 
-        echo $exception->getMessage();
-    }
-);
-
-// Using async-await
-Await::f2c(
-    function (): Generator {
-        try {
-            $result = yield from BedrockEconomyAPI::ASYNC()->get(
-                xuid: "123456789",
-                username: "Doge",
-            );
-        } catch (RecordNotFoundException) {
-            echo "Account not found";
-            return;
-        } catch (SQLException) {
-            echo "Database error";
-            return;
-        }
-        
-        echo "Balance: " . $result["amount"] . " Decimals: " . $result["decimals"] . " Position: " . $result["position"];
-    }
-);
+database:
+  provider: sqlite
+  threads: 1
+  sqlite:
+    path: players.db
 ```
 
-### Retrieving Multiple Player Balances
+Set `database.provider` to `mysql` and fill in `database.mysql` to use MySQL. `cache.invalidation` controls periodic cache refreshes; use `0` to disable them. Upgrading the config version preserves the existing settings.
 
-You can retrieve multiple player balances using the `bulk` method. Here's an example:
+## ScoreHud
 
-```php
-BedrockEconomyAPI::CLOSURE()->bulk(
-    list: ["Doge", "123456789"], // You can use both username and xuid
-    onSuccess: static function (array $result): void {
-        foreach ($result as $data) {
-            echo "Player: " . $data["username"] . " Balance: " . $data["amount"] . " Decimals: " . $data["decimals"] . " Position: " . $data["position"];
-        }
-    },
-    onError: static function (SQLException $exception): void {
-        if ($exception instanceof RecordNotFoundException) {
-            echo "No records found";
-            return;
-        }
+ScoreHud support is built into BedrockEconomy. Install ScoreHud to use these player tags:
 
-        echo $exception->getMessage();
-    }
-);
+| Tag | Value |
+| --- | --- |
+| `{bedrockeconomy.balance}` | Formatted balance |
+| `{bedrockeconomy.amount}` | Whole amount |
+| `{bedrockeconomy.decimals}` | Fractional cents, from `0` to `99` |
+| `{bedrockeconomy.position}` | Balance leaderboard position |
 
-// Using async-await
-Await::f2c(
-    function (): Generator {
-        try {
-            $result = yield from BedrockEconomyAPI::ASYNC()->bulk(
-                list: ["Doge", "123456789"], // You can use both username and xuid
-            );
-        } catch (RecordNotFoundException) {
-            echo "No records found";
-            return;
-        } catch (SQLException) {
-            echo "Database error";
-            return;
-        }
-        
-        foreach ($result as $data) {
-            echo "Player: " . $data["username"] . " Balance: " . $data["amount"] . " Decimals: " . $data["decimals"] . " Position: " . $data["position"];
-        }
-    }
-);
-```
+The balance tags update after successful economy transactions.
 
-### Adding Funds to a Player's Balance
+## API
 
-You can add funds to a player's balance using the `add` method. Here's an example:
+The asynchronous API separates the whole amount from cents. For example, `amount: 1` and `decimals: 5` represent `1.05`.
 
 ```php
-BedrockEconomyAPI::CLOSURE()->add(
-    xuid: "123456789",
-    username: "Doge",
-    amount: 55,
-    decimals: 25,
-    onSuccess: static function (): void {
-        echo 'Balance updated successfully.';
-    },
-    onError: static function (SQLException $exception): void {
-        if ($exception instanceof RecordNotFoundException) {
-            echo 'Account not found';
-            return;
-        }
+use cooldogedev\BedrockEconomy\api\BedrockEconomyAPI;
+use SOFe\AwaitGenerator\Await;
 
-        echo 'An error occurred while updating the balance.';
-    }
-);
-
-// Using async-await
-Await::f2c(
-    function () use ($player): Generator {
-        try {
-            yield from BedrockEconomyAPI::ASYNC()->add(
-                xuid: "123456789",
-                username: "Doge",
-                amount: 55,
-                decimals: 25,
-            );
-            echo 'Balance updated successfully.';
-        } catch (RecordNotFoundException) {
-            echo 'Account not found';
-        } catch (SQLException) {
-            echo 'An error occurred while updating the balance.';
-        }
-    }
-);
+Await::f2c(function () use ($xuid, $username): Generator {
+    $balance = yield from BedrockEconomyAPI::ASYNC()->get($xuid, $username);
+    echo $balance["amount"] . "." . str_pad((string)$balance["decimals"], 2, "0", STR_PAD_LEFT);
+});
 ```
 
-### Subtracting Funds from a Player's Balance
+Use `BedrockEconomyAPI::CLOSURE()` when a callback-based API fits better. Database failures and missing accounts are reported through the API's exception and callback types.
 
-You can subtract funds from a player's balance using the `subtract` method. Here's an example:
+## Languages
 
-```php
-BedrockEconomyAPI::CLOSURE()->subtract(
-    xuid: "123456789",
-    username: "Doge",
-    amount: 55,
-    decimals: 25,
-    onSuccess: static function (): void {
-        echo 'Balance updated successfully.';
-    },
-    onError: static function (SQLException $exception): void {
-        if ($exception instanceof RecordNotFoundException) {
-            echo 'Account not found';
-            return;
-        }
+The plugin includes `de-CH`, `en-US`, `es-ES`, `fr-FR`, `id-ID`, `ja-JP`, `ko-KR`, `pt-BR`, `ru-RU`, `tr-TR`, `uk-UA`, `vi-VN`, `zh-CN`, and `zh-TW`. Set `language` in `config.yml` to one of these codes.
 
-        if ($exception instanceof InsufficientFundsException) {
-            echo 'Insufficient funds';
-            return;
-        }
+## Build and validate
 
-        echo 'An error occurred while updating the balance.';
-    }
-);
+DevTools resolves the local virions listed in `devtools.yml`. Build and inspect the PHAR with the DevTools CLI:
 
-// Using async-await
-Await::f2c(
-    function () use ($player): Generator {
-        try {
-            yield from BedrockEconomyAPI::ASYNC()->subtract(
-                xuid: "123456789",
-                username: "Doge",
-                amount: 55,
-                decimals: 25,
-            );
-            echo 'Balance updated successfully.';
-        } catch (RecordNotFoundException) {
-            echo 'Account not found';
-        } catch (InsufficientFundsException) {
-            echo 'Insufficient funds';
-        } catch (SQLException) {
-            echo 'An error occurred while updating the balance.';
-        }
-    }
-);
+```sh
+php -d phar.readonly=0 path/to/DevTools/bin/devtools.php build --project=. --type=plugin --virions=path/to/server/virions --out=build --overwrite
+php path/to/DevTools/bin/devtools.php inspect --project=. --artifact=build/BedrockEconomy.phar
 ```
 
-### Transferring Funds Between Players
-
-You can transfer funds from one player to another using the `transfer` method. Here's an example:
-
-```php
-$sourcePlayer = ['xuid' => 'source_xuid', 'username' => 'source_username'];
-$targetPlayer = ['xuid' => 'target_xuid', 'username' => 'target_username'];
-
-BedrockEconomyAPI::CLOSURE()->transfer(
-    source: $sourcePlayer,
-    target: $targetPlayer,
-    amount: 55,
-    decimals: 25,
-    onSuccess: static function (): void {
-        echo 'Balance transfer successful.';
-    },
-    onError: static function (SQLException $exception): void {
-        if ($exception instanceof RecordNotFoundException) {
-            echo 'Account not found';
-            return;
-        }
-        
-        if ($exception instanceof InsufficientFundsException) {
-            echo 'Insufficient funds';
-            return;
-        }
-
-        echo 'An error occurred during the balance transfer.';
-    }
-);
-
-// Using async-await
-Await::f2c(
-    function () use ($sourcePlayer, $targetPlayer): Generator {
-        try {
-            yield from BedrockEconomyAPI::ASYNC()->transfer(
-                source: $sourcePlayer,
-                target: $targetPlayer,
-                amount: 55,
-                decimals: 25,
-            );
-            echo 'Balance transfer successful.';
-        } catch (RecordNotFoundException) {
-            echo 'Account not found';
-        } catch (InsufficientFundsException) {
-            echo 'Insufficient funds';
-        } catch (SQLException) {
-            echo 'An error occurred during the balance transfer.';
-        }
-    }
-);
-```
-
-These examples demonstrate how to perform common operations using the BedrockEconomy API, such as retrieving player balances, adding and subtracting funds, and transferring funds between players.
-
-## Tools
-
-* [BedrockEconomyHistory](https://github.com/cooldogepm/BedrockEconomyHistory)
-* [BedrockEconomyScore](https://github.com/cooldogepm/BedrockEconomyScore)
+The project uses PHPStan level `max`. Its commands are exercised with BedrockEngineeringSuite during local validation.
 
 ## License
 
-This project is released under the MIT License. For more information, please refer to the [LICENSE](LICENSE) file.
+BedrockEconomy is released under the [MIT License](LICENSE). Bundled virions retain their own license notices.
