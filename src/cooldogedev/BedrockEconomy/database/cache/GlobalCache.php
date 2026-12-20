@@ -59,16 +59,22 @@ final class GlobalCache
                 if (count($plugin->getServer()->getOnlinePlayers()) > 0) {
                     try {
                         $onlineCache = yield from BedrockEconomyAPI::ASYNC()->bulk(
-                            list: array_map(static fn($player) => $player->getXuid(), $plugin->getServer()->getOnlinePlayers())
+                            list: array_values(array_map(static fn($player) => $player->getXuid(), $plugin->getServer()->getOnlinePlayers()))
                         );
                     } catch (RecordNotFoundException) {
                         $plugin->getLogger()->debug("No online records found");
                     }
                 }
 
+                $limit = $plugin->getConfig()->getNested("cache.rich-rows");
+                if (!is_int($limit) || $limit < 1) {
+                    $plugin->getLogger()->warning("Invalid cache.rich-rows value; using 10 rows");
+                    $limit = 10;
+                }
+
                 try {
                     $topCache = yield from BedrockEconomyAPI::ASYNC()->top(
-                        limit: $plugin->getConfig()->getNested("cache.rich-rows"),
+                        limit: $limit,
                         offset: 0,
                         ascending: false,
                     );

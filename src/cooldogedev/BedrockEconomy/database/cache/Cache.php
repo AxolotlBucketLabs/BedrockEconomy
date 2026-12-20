@@ -33,7 +33,7 @@ namespace cooldogedev\BedrockEconomy\database\cache;
 final class Cache
 {
     /**
-     * @param CacheEntry[] $entries
+     * @param array<string, CacheEntry> $entries
      */
     public function __construct(private array $entries = []) {}
 
@@ -65,6 +65,7 @@ final class Cache
         return $entry;
     }
 
+    /** @return array<string, CacheEntry> */
     public function getAll(): array
     {
         return $this->entries;
@@ -75,6 +76,7 @@ final class Cache
         $this->entries[$key] = $entry;
     }
 
+    /** @param array<string, CacheEntry> $entries */
     public function setAll(array $entries): void
     {
         $this->entries = $entries;

@@ -38,5 +38,9 @@ final class CacheInvalidateEvent extends Event implements Cancellable
 {
     use CancellableTrait;
 
+    /**
+     * @param list<array{xuid: string, username: string, amount: int, decimals: int, position: int}> $online
+     * @param list<array{xuid: string, username: string, amount: int, decimals: int, position: int}> $top
+     */
     public function __construct(public readonly array $online, public readonly array $top) {}
 }

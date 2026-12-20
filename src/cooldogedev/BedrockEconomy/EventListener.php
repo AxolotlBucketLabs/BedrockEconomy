@@ -47,6 +47,7 @@ use pocketmine\event\server\DataPacketReceiveEvent;
 use pocketmine\network\mcpe\protocol\SetLocalPlayerAsInitializedPacket;
 use pocketmine\player\Player;
 use pocketmine\player\XboxLivePlayerInfo;
+use LogicException;
 use RuntimeException;
 use SOFe\AwaitGenerator\Await;
 
@@ -87,7 +88,7 @@ final class EventListener implements Listener
             GlobalCache::ONLINE()->set($transaction->username, new CacheEntry(
                 amount: $amount,
                 decimals: $decimals,
-                position: GlobalCache::TOP()->get($transaction->username)?->position ?? $online->position,
+                position: GlobalCache::TOP()->get($transaction->username)->position ?? $online->position,
             ));
         }
     }
@@ -125,7 +126,7 @@ final class EventListener implements Listener
             GlobalCache::ONLINE()->set($transaction->username, new CacheEntry(
                 amount: $amount,
                 decimals: $decimals,
-                position: GlobalCache::TOP()->get($transaction->username)?->position ?? $online->position,
+                position: GlobalCache::TOP()->get($transaction->username)->position ?? $online->position,
             ));
         }
     }
@@ -149,7 +150,7 @@ final class EventListener implements Listener
             GlobalCache::ONLINE()->set($transaction->username, new CacheEntry(
                 amount: $transaction->amount,
                 decimals: $transaction->decimals,
-                position: GlobalCache::TOP()->get($transaction->username)?->position ?? $online->position,
+                position: GlobalCache::TOP()->get($transaction->username)->position ?? $online->position,
             ));
         }
     }
@@ -292,6 +293,7 @@ final class EventListener implements Listener
                 UpdateMode::ADD => $this->handleAddTransaction($event->transaction),
                 UpdateMode::SUBTRACT => $this->handleSubtractTransaction($event->transaction),
                 UpdateMode::SET => $this->handleSetTransaction($event->transaction),
+                default => throw new LogicException("Invalid update mode " . $event->transaction->mode),
             };
         }
     }
