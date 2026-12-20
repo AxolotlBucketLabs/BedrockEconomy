@@ -17,14 +17,8 @@
         "phpstan/phpstan": "^2.4"
     },
     "autoload": {
-        "psr-0": {
-            "SOFe\\AwaitGenerator\\": "../../virions/await-generator/await-generator/src/"
-        },
         "classmap": [
-            "src",
-            "../ScoreHud/src",
-            "../../virions/BedrockEconomyLibSQL/src",
-            "../../virions/Commando/src"
+            "src"
         ]
     },
     "config": {

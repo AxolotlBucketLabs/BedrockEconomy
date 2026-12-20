@@ -1,0 +1,12 @@
+parameters:
+	level: max
+	phpVersion: 80400
+	paths:
+		- src
+	bootstrapFiles:
+		- vendor/autoload.php
+	scanDirectories:
+		- ../../virions/BedrockEconomyLibSQL/src
+		- ../../virions/Commando/src
+		- ../../virions/await-generator/await-generator/src
+		- ../ScoreHud/src
