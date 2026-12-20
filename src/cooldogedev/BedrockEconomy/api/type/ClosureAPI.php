@@ -109,7 +109,7 @@ final class ClosureAPI extends BaseAPI
     public function top(int $limit, int $offset, bool $ascending, Closure $onSuccess, Closure $onError): void
     {
         QueryManager::TOP($limit, $offset, $ascending)->execute(
-            onSuccess: fn (array $rows) => $onSuccess(AccountRecord::normalizeList($rows)),
+            onSuccess: fn (array $rows) => $onSuccess(AccountRecord::normalizeList($rows, $offset + 1)),
             onFail: $onError,
         );
     }

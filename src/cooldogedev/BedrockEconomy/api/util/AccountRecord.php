@@ -43,7 +43,7 @@ use function str_pad;
 final class AccountRecord
 {
     /** @return array{xuid: string, username: string, amount: int, decimals: int, position: int} */
-    public static function normalize(mixed $record): array
+    public static function normalize(mixed $record, ?int $defaultPosition = null): array
     {
         if (!is_array($record)) {
             throw new UnexpectedValueException("The database returned an invalid account row");
@@ -51,7 +51,7 @@ final class AccountRecord
         $xuid = $record["xuid"] ?? null;
         $username = $record["username"] ?? null;
         $amount = $record["amount"] ?? null;
-        $position = $record["position"] ?? null;
+        $position = $record["position"] ?? $defaultPosition;
 
         if (!is_string($xuid) || !is_string($username)) {
             throw new UnexpectedValueException("The database returned an invalid account identity");
@@ -73,15 +73,18 @@ final class AccountRecord
     /**
      * @return list<array{xuid: string, username: string, amount: int, decimals: int, position: int}>
      */
-    public static function normalizeList(mixed $records): array
+    public static function normalizeList(mixed $records, ?int $firstPosition = null): array
     {
         if (!is_array($records)) {
             throw new UnexpectedValueException("The database returned an invalid account list");
         }
 
         $normalized = [];
+        $index = 0;
         foreach ($records as $record) {
-            $normalized[] = self::normalize($record);
+            $position = $firstPosition === null ? null : $firstPosition + $index;
+            $normalized[] = self::normalize($record, $position);
+            ++$index;
         }
         return $normalized;
     }
