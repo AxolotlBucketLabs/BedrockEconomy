@@ -30,7 +30,7 @@ commands:
   balance:
     name: balance
     description: Displays your current balance
-    usage: "&cUsage /balance [player: string]"
+    usage: "&cUsage: /balance [player: string]"
     aliases: [ ]
   pay:
     name: pay
@@ -44,12 +44,12 @@ commands:
     aliases: [ ]
   add-balance:
     name: addbalance
-    description: Adds balance points to a user
+    description: Adds to a user's balance
     usage: "&cUsage /addbalance <player: string> <amount: number>"
     aliases: [ ]
   remove-balance:
     name: removebalance
-    description: Removes balance points from a user
+    description: Removes from a user's balance
     usage: "&cUsage /removebalance <player: string> <amount: number>"
     aliases: [ ]
   set-balance:
