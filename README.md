@@ -85,11 +85,15 @@ The plugin includes `de-CH`, `en-US`, `es-ES`, `fr-FR`, `id-ID`, `ja-JP`, `ko-KR
 
 ## Build and validate
 
-DevTools resolves the local virions listed in `devtools.yml`. Build and inspect the PHAR with the DevTools CLI:
+`devtools.yml` lists the required virions. DevTools expects their roots in a flat local directory. For this workspace, prepare that directory and then build and inspect the PHAR:
 
-```sh
-php -d phar.readonly=0 path/to/DevTools/bin/devtools.php build --project=. --type=plugin --virions=path/to/server/virions --out=build --overwrite
-php path/to/DevTools/bin/devtools.php inspect --project=. --artifact=build/BedrockEconomy.phar
+```powershell
+New-Item -ItemType Directory -Force .devtools-virions | Out-Null
+Copy-Item -Recurse -Force ..\..\virions\Commando .devtools-virions\Commando
+Copy-Item -Recurse -Force ..\..\virions\BedrockEconomyLibSQL .devtools-virions\libSQL
+Copy-Item -Recurse -Force ..\..\virions\await-generator\await-generator .devtools-virions\await-generator
+php -d phar.readonly=0 ..\DevTools\bin\devtools.php build --project=. --type=plugin --virions=.devtools-virions --out=build --overwrite
+php ..\DevTools\bin\devtools.php inspect --project=. --artifact=build\BedrockEconomy.phar
 ```
 
 The project uses PHPStan level `max`. Its commands are exercised with BedrockEngineeringSuite during local validation.
