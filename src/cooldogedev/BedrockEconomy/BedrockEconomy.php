@@ -158,7 +158,7 @@ final class BedrockEconomy extends PluginBase
 
         $this->getServer()->getPluginManager()->registerEvents(new EventListener($this), $this);
         $scoreHud = $this->getServer()->getPluginManager()->getPlugin("ScoreHud");
-        if ($scoreHud !== null && $scoreHud->isEnabled()) {
+        if ($scoreHud !== null) {
             $this->getServer()->getPluginManager()->registerEvents(new ScoreHudIntegration($this), $this);
         }
         $this->registerCommands();
