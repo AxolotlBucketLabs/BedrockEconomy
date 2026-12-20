@@ -1,26 +1,104 @@
-name: Build phar
+name: Build and validate plugin
+
 on:
   push:
-    branches: [pm5]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
-  pharynx:
-    name: build phar
-    permissions:
-      contents: write
-    runs-on: ubuntu-20.04
+  build:
+    name: Build and analyze BedrockEconomy
+    runs-on: ubuntu-24.04
+
     steps:
-      - uses: actions/checkout@v3
-      - uses: shivammathur/setup-php@v2
+      - name: Check out BedrockEconomy
+        uses: actions/checkout@v7.0.1
         with:
-          php-version: ${{ matrix.php }}
-          tools: composer
-      - run: composer install --ignore-platform-reqs
-      - uses: SOF3/pharynx@v0.2
-        id: pharynx
+          persist-credentials: false
+
+      - name: Check out Axolotl-PM source
+        uses: actions/checkout@v7.0.1
         with:
-          additional-assets: |
-            icon.png
-      - uses: actions/upload-artifact@v3
+          repository: axolotl-pm/PocketMine-MP
+          ref: 5.53.0
+          path: .devtools-dependencies/axolotl-pm
+          persist-credentials: false
+
+      - name: Check out Axolotl-PM PHP setup helper
+        uses: actions/checkout@v7.0.1
         with:
-          name: BedrockEconomy.phar
-          path: ${{steps.pharynx.outputs.output-phar}}
+          repository: axolotl-pm/setup-php-action
+          ref: 1.0.0
+          path: .devtools-dependencies/setup-php-action
+          persist-credentials: false
+
+      - name: Check out Commando
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: AxolotlBucketLabs/Commando
+          ref: 2805b27f6f9ec7f850b5b5ecf4b571c931b8766c
+          path: .devtools-checkouts/Commando
+          persist-credentials: false
+
+      - name: Check out await-generator
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: AxolotlBucketLabs/await-generator
+          ref: 4835afeda894ff9b0d8147f18740c46f49dbd639
+          path: .devtools-checkouts/await-generator
+          persist-credentials: false
+
+      - name: Check out libSQL
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: cooldogepm/libsql
+          ref: b2c5b8737a1944acd0be17c56e88c1f29c75ebb9
+          path: .devtools-checkouts/libSQL
+          persist-credentials: false
+
+      - name: Prepare local virions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .devtools-virions/Commando .devtools-virions/await-generator .devtools-virions/libSQL
+          tar --exclude=.git -cf - -C .devtools-checkouts/Commando . | tar -xf - -C .devtools-virions/Commando
+          tar --exclude=.git -cf - -C .devtools-checkouts/await-generator/await-generator . | tar -xf - -C .devtools-virions/await-generator
+          tar --exclude=.git -cf - -C .devtools-checkouts/libSQL . | tar -xf - -C .devtools-virions/libSQL
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Set up Axolotl-PM PHP 8.4
+        shell: bash
+        env:
+          INPUT_PHP-VERSION: '8.4'
+          INPUT_PM-VERSION-MAJOR: '5'
+          INPUT_INSTALL-PATH: ./.php-bin
+          PHP_VERSION: '8.4'
+          PM_VERSION_MAJOR: '5'
+          INSTALL_PATH: ./.php-bin
+        run: node "$GITHUB_WORKSPACE/.devtools-dependencies/setup-php-action/dist/index.js"
+
+      - name: Build and analyze with DevTools @latest
+        id: build
+        uses: AxolotlBucketLabs/DevTools@latest
+        with:
+          project: .
+          type: plugin
+          virions: .devtools-virions
+          output: build
+          overwrite: true
+          phpstan: max
+          phpstan-server: .devtools-dependencies/axolotl-pm
+
+      - name: Upload plugin PHAR
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: BedrockEconomy-${{ github.sha }}
+          path: ${{ steps.build.outputs.phar }}
+          if-no-files-found: error
