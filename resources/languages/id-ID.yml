@@ -1,0 +1,51 @@
+---
+error.database: "&cTerjadi kesalahan saat memproses permintaan Anda. Silakan coba lagi nanti."
+error.account.nonexistent: "&cAkun yang Anda cari tidak ditemukan."
+error.account.insufficient: "&cSaldo tidak mencukupi."
+error.amount.invalid: "&cJumlah yang dimasukkan tidak valid."
+error.amount.small: "&cJumlah yang dimasukkan terlalu kecil."
+error.amount.large: "&cJumlah yang dimasukkan terlalu besar."
+error.rich.no_records: "&cTidak ada saldo yang dapat ditampilkan."
+error.pay.self: "&cAnda tidak dapat membayar diri sendiri."
+balance.info: "&aSaldo Anda saat ini &e{amount}&a. (peringkat #{position})"
+balance.info.other: "&aSaldo {player} saat ini &e{amount}&a. (peringkat #{position})"
+balance.pay: "&aAnda mengirim &f{amount}&a kepada {player}."
+balance.pay.receive: "&aAnda menerima &f{amount}&a dari {player}."
+balance.add: "&aAnda menambahkan &e{amount}&a ke saldo {player}."
+balance.remove: "&aAnda mengurangi &e{amount}&a dari saldo {player}."
+balance.set: "&aSaldo {player} sekarang &e{amount}&a."
+rich.header: "&aSaldo tertinggi:"
+rich.entry: "&e{position}. &a{player} - &e{amount}"
+rich.footer: "&aPeringkat Anda saat ini &e#{position}&a."
+commands:
+  balance:
+    name: balance
+    description: Menampilkan saldo Anda saat ini
+    usage: "&cPenggunaan: /balance [player: string]"
+    aliases: [ ]
+  pay:
+    name: pay
+    description: Mengirim saldo Anda kepada pemain lain
+    usage: "&cPenggunaan: /pay <player: string> <amount: number>"
+    aliases: [ ]
+  rich:
+    name: rich
+    description: Menampilkan peringkat saldo tertinggi
+    usage: "&cPenggunaan: /rich [page: number]"
+    aliases: [ ]
+  add-balance:
+    name: addbalance
+    description: Menambahkan saldo pemain
+    usage: "&cPenggunaan: /addbalance <player: string> <amount: number>"
+    aliases: [ ]
+  remove-balance:
+    name: removebalance
+    description: Mengurangi saldo pemain
+    usage: "&cPenggunaan: /removebalance <player: string> <amount: number>"
+    aliases: [ ]
+  set-balance:
+    name: setbalance
+    description: Mengatur saldo pemain
+    usage: "&cPenggunaan: /setbalance <player: string> <amount: number>"
+    aliases: [ ]
+...

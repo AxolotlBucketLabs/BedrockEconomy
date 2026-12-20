@@ -1,0 +1,51 @@
+---
+error.database: "&cİsteğiniz işlenirken bir hata oluştu. Lütfen daha sonra tekrar deneyin."
+error.account.nonexistent: "&cErişmeye çalıştığınız hesap mevcut değil."
+error.account.insufficient: "&cYetersiz bakiye."
+error.amount.invalid: "&cGirdiğiniz tutar geçerli değil."
+error.amount.small: "&cGirdiğiniz tutar çok küçük."
+error.amount.large: "&cGirdiğiniz tutar çok büyük."
+error.rich.no_records: "&cGörüntülenecek bakiye kaydı yok."
+error.pay.self: "&cKendinize ödeme yapamazsınız."
+balance.info: "&aMevcut bakiyeniz &e{amount}&a. (#{position}. sıra)"
+balance.info.other: "&a{player} adlı oyuncunun mevcut bakiyesi &e{amount}&a. (#{position}. sıra)"
+balance.pay: "&a{player} adlı oyuncuya &f{amount}&a gönderdiniz."
+balance.pay.receive: "&a{player} adlı oyuncudan &f{amount}&a aldınız."
+balance.add: "&a{player} adlı oyuncunun bakiyesine &e{amount}&a eklediniz."
+balance.remove: "&a{player} adlı oyuncunun bakiyesinden &e{amount}&a çıkardınız."
+balance.set: "&a{player} adlı oyuncunun bakiyesini &e{amount}&a olarak ayarladınız."
+rich.header: "&aEn yüksek bakiyeler:"
+rich.entry: "&e{position}. &a{player} - &e{amount}"
+rich.footer: "&aŞu anki sıranız &e#{position}&a."
+commands:
+  balance:
+    name: balance
+    description: Mevcut bakiyenizi gösterir
+    usage: "&cKullanım: /balance [player: string]"
+    aliases: [ ]
+  pay:
+    name: pay
+    description: Bakiyenizden başka bir oyuncuya ödeme yapar
+    usage: "&cKullanım: /pay <player: string> <amount: number>"
+    aliases: [ ]
+  rich:
+    name: rich
+    description: En yüksek bakiyeleri gösterir
+    usage: "&cKullanım: /rich [page: number]"
+    aliases: [ ]
+  add-balance:
+    name: addbalance
+    description: Bir oyuncunun bakiyesine para ekler
+    usage: "&cKullanım: /addbalance <player: string> <amount: number>"
+    aliases: [ ]
+  remove-balance:
+    name: removebalance
+    description: Bir oyuncunun bakiyesinden para çıkarır
+    usage: "&cKullanım: /removebalance <player: string> <amount: number>"
+    aliases: [ ]
+  set-balance:
+    name: setbalance
+    description: Bir oyuncunun bakiyesini ayarlar
+    usage: "&cKullanım: /setbalance <player: string> <amount: number>"
+    aliases: [ ]
+...

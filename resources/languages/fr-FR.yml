@@ -1,0 +1,51 @@
+---
+error.database: "&cUne erreur est survenue pendant le traitement de votre demande. Réessayez plus tard."
+error.account.nonexistent: "&cCe compte n'existe pas."
+error.account.insufficient: "&cSolde insuffisant."
+error.amount.invalid: "&cLe montant saisi n'est pas valide."
+error.amount.small: "&cLe montant saisi est trop faible."
+error.amount.large: "&cLe montant saisi est trop élevé."
+error.rich.no_records: "&cAucun solde n'est disponible à afficher."
+error.pay.self: "&cVous ne pouvez pas vous envoyer d'argent."
+balance.info: "&aVotre solde est de &e{amount}&a. (rang #{position})"
+balance.info.other: "&aLe solde de {player} est de &e{amount}&a. (rang #{position})"
+balance.pay: "&aVous avez envoyé &f{amount}&a à {player}."
+balance.pay.receive: "&aVous avez reçu &f{amount}&a de {player}."
+balance.add: "&aVous avez ajouté &e{amount}&a au solde de {player}."
+balance.remove: "&aVous avez retiré &e{amount}&a du solde de {player}."
+balance.set: "&aLe solde de {player} est maintenant de &e{amount}&a."
+rich.header: "&aSoldes les plus élevés :"
+rich.entry: "&e{position}. &a{player} - &e{amount}"
+rich.footer: "&aVotre rang actuel est &e#{position}&a."
+commands:
+  balance:
+    name: balance
+    description: Affiche votre solde actuel
+    usage: "&cUtilisation : /balance [player: string]"
+    aliases: [ ]
+  pay:
+    name: pay
+    description: Envoie de l'argent à un autre joueur
+    usage: "&cUtilisation : /pay <player: string> <amount: number>"
+    aliases: [ ]
+  rich:
+    name: rich
+    description: Affiche le classement des soldes
+    usage: "&cUtilisation : /rich [page: number]"
+    aliases: [ ]
+  add-balance:
+    name: addbalance
+    description: Ajoute de l'argent au solde d'un joueur
+    usage: "&cUtilisation : /addbalance <player: string> <amount: number>"
+    aliases: [ ]
+  remove-balance:
+    name: removebalance
+    description: Retire de l'argent du solde d'un joueur
+    usage: "&cUtilisation : /removebalance <player: string> <amount: number>"
+    aliases: [ ]
+  set-balance:
+    name: setbalance
+    description: Définit le solde d'un joueur
+    usage: "&cUtilisation : /setbalance <player: string> <amount: number>"
+    aliases: [ ]
+...

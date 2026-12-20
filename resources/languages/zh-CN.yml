@@ -1,0 +1,51 @@
+---
+error.database: "&c处理请求时发生错误，请稍后重试。"
+error.account.nonexistent: "&c找不到你要访问的账户。"
+error.account.insufficient: "&c余额不足。"
+error.amount.invalid: "&c输入的金额无效。"
+error.amount.small: "&c输入的金额太小。"
+error.amount.large: "&c输入的金额太大。"
+error.rich.no_records: "&c没有可显示的余额记录。"
+error.pay.self: "&c不能向自己转账。"
+balance.info: "&a你的当前余额为 &e{amount}&a。（排名 #{position}）"
+balance.info.other: "&a{player} 的当前余额为 &e{amount}&a。（排名 #{position}）"
+balance.pay: "&a你向 {player} 转账了 &f{amount}&a。"
+balance.pay.receive: "&a你收到了来自 {player} 的 &f{amount}&a。"
+balance.add: "&a你为 {player} 增加了 &e{amount}&a。"
+balance.remove: "&a你从 {player} 的余额中扣除了 &e{amount}&a。"
+balance.set: "&a你将 {player} 的余额设为 &e{amount}&a。"
+rich.header: "&a余额排行榜："
+rich.entry: "&e{position}. &a{player} - &e{amount}"
+rich.footer: "&a你当前排名为 &e#{position}&a。"
+commands:
+  balance:
+    name: balance
+    description: 查看你的当前余额
+    usage: "&c用法：/balance [player: string]"
+    aliases: [ ]
+  pay:
+    name: pay
+    description: 向其他玩家转账
+    usage: "&c用法：/pay <player: string> <amount: number>"
+    aliases: [ ]
+  rich:
+    name: rich
+    description: 查看余额排行榜
+    usage: "&c用法：/rich [page: number]"
+    aliases: [ ]
+  add-balance:
+    name: addbalance
+    description: 增加玩家的余额
+    usage: "&c用法：/addbalance <player: string> <amount: number>"
+    aliases: [ ]
+  remove-balance:
+    name: removebalance
+    description: 扣除玩家的余额
+    usage: "&c用法：/removebalance <player: string> <amount: number>"
+    aliases: [ ]
+  set-balance:
+    name: setbalance
+    description: 设置玩家的余额
+    usage: "&c用法：/setbalance <player: string> <amount: number>"
+    aliases: [ ]
+...

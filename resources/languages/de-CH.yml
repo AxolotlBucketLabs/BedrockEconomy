@@ -1,60 +1,51 @@
 ---
-error.database: "&cAn unknown error occurred while processing your request. Please try again later."
-
-error.account.nonexistent: "&cIsch ned gfonde worde."
-error.account.insufficient: "&cDu hesch ned gnueg geld."
-
-error.amount.invalid: "&cThe amount you entered is invalid."
-error.amount.small: "&cDini zahlig isch unterem Betrag&c."
-error.amount.large: "&cDu hesch s zaligsmittel überschritten."
-
-error.rich.no_records: "&cDu richsti Spiler sind ned ufglistet worde."
-
-error.pay.self: "&cDu chasch der ned säuber geld geh."
-
-balance.info: "&aDin Konto stand isch uf &f{amount}&a. (#{position})"
-balance.info.other: "&a{player}'s Kontostand isch uf &f{amount}&a. (#{position})"
-
-balance.pay: "&aDu hesch &f{amount} &aa {player}zaut."
-balance.pay.receive: "&aDu hesch &f{amount} &avo {player} erhaute."
-
-balance.add: "&aDu hesch {amount} zum konto vo &f{player}&a hinzuegfügt."
-balance.remove: "&aDu hesch &f{amount} &avom Konto vo {player} wäggno."
-balance.set: "&aDu hesch de Kontostand von &f{player} &auf {amount} gesetzt."
-
-rich.header: "&6Die richste spiler"
+error.database: "&cBei der Verarbeitung deiner Anfrage ist ein Fehler aufgetreten. Bitte versuche es später erneut."
+error.account.nonexistent: "&cDas gesuchte Konto existiert nicht."
+error.account.insufficient: "&cDein Guthaben reicht nicht aus."
+error.amount.invalid: "&cDer eingegebene Betrag ist ungültig."
+error.amount.small: "&cDer eingegebene Betrag ist zu klein."
+error.amount.large: "&cDer eingegebene Betrag ist zu gross."
+error.rich.no_records: "&cEs gibt keine Guthaben anzuzeigen."
+error.pay.self: "&cDu kannst dir selbst kein Geld senden."
+balance.info: "&aDein aktuelles Guthaben beträgt &e{amount}&a. (Rang #{position})"
+balance.info.other: "&aDas aktuelle Guthaben von {player} beträgt &e{amount}&a. (Rang #{position})"
+balance.pay: "&aDu hast &f{amount}&a an {player} überwiesen."
+balance.pay.receive: "&aDu hast &f{amount}&a von {player} erhalten."
+balance.add: "&aDu hast dem Guthaben von {player} &e{amount}&a hinzugefügt."
+balance.remove: "&aDu hast dem Guthaben von {player} &e{amount}&a abgezogen."
+balance.set: "&aDu hast das Guthaben von {player} auf &e{amount}&a gesetzt."
+rich.header: "&aHöchste Guthaben:"
 rich.entry: "&e{position}. &a{player} - &e{amount}"
-rich.footer: "&aYou are currently ranked &e#{position}&a."
-
+rich.footer: "&aDein aktueller Rang ist &e#{position}&a."
 commands:
   balance:
     name: balance
-    description: Zeigt din Kontostand a
-    usage: "&cBenutzung [player: string]"
+    description: Zeigt dein aktuelles Guthaben an
+    usage: "&cVerwendung: /balance [spieler: string]"
     aliases: [ ]
   pay:
     name: pay
-    description: Bezau anderi
-    usage: "&cUsage /pay <player: string> <amount: number>"
+    description: Überweist Geld an einen anderen Spieler
+    usage: "&cVerwendung: /pay <spieler: string> <betrag: number>"
     aliases: [ ]
   rich:
     name: rich
-    description: D richsti spiler a luege
-    usage: "&cUsage /rich [page: number]"
+    description: Zeigt die Rangliste der Guthaben an
+    usage: "&cVerwendung: /rich [seite: number]"
     aliases: [ ]
   add-balance:
     name: addbalance
-    description: Gib geld a nem spiler mit Admin rechte
-    usage: "&cUsage /addbalance <player: string> <amount: number>"
+    description: Erhöht das Guthaben eines Spielers
+    usage: "&cVerwendung: /addbalance <spieler: string> <betrag: number>"
     aliases: [ ]
   remove-balance:
     name: removebalance
-    description: Nimms gäld vo andere weg
-    usage: "&cUsage /removebalance <player: string> <amount: number>"
+    description: Verringert das Guthaben eines Spielers
+    usage: "&cVerwendung: /removebalance <spieler: string> <betrag: number>"
     aliases: [ ]
   set-balance:
     name: setbalance
-    description: Setze dä Kontostand vo anderne
-    usage: "&cUsage /setbalance <player: string> <amount: number>"
+    description: Legt das Guthaben eines Spielers fest
+    usage: "&cVerwendung: /setbalance <spieler: string> <betrag: number>"
     aliases: [ ]
 ...

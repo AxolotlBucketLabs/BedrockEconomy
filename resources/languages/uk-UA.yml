@@ -1,0 +1,51 @@
+---
+error.database: "&cПід час обробки запиту сталася помилка. Спробуйте ще раз пізніше."
+error.account.nonexistent: "&cЗапитаний обліковий запис не існує."
+error.account.insufficient: "&cНедостатньо коштів."
+error.amount.invalid: "&cВказана сума недійсна."
+error.amount.small: "&cВказана сума надто мала."
+error.amount.large: "&cВказана сума надто велика."
+error.rich.no_records: "&cНемає даних про баланс для відображення."
+error.pay.self: "&cНе можна переказувати кошти собі."
+balance.info: "&aВаш баланс: &e{amount}&a. (місце #{position})"
+balance.info.other: "&aБаланс гравця {player}: &e{amount}&a. (місце #{position})"
+balance.pay: "&aВи переказали гравцю {player} &f{amount}&a."
+balance.pay.receive: "&aВи отримали від гравця {player} &f{amount}&a."
+balance.add: "&aВи додали &e{amount}&a на баланс гравця {player}."
+balance.remove: "&aВи зняли &e{amount}&a з балансу гравця {player}."
+balance.set: "&aВи встановили баланс гравця {player} на &e{amount}&a."
+rich.header: "&aГравці з найбільшим балансом:"
+rich.entry: "&e{position}. &a{player} - &e{amount}"
+rich.footer: "&aВаше поточне місце: &e#{position}&a."
+commands:
+  balance:
+    name: balance
+    description: Показує ваш поточний баланс
+    usage: "&cВикористання: /balance [player: string]"
+    aliases: [ ]
+  pay:
+    name: pay
+    description: Переказує ваші кошти іншому гравцю
+    usage: "&cВикористання: /pay <player: string> <amount: number>"
+    aliases: [ ]
+  rich:
+    name: rich
+    description: Показує рейтинг балансів
+    usage: "&cВикористання: /rich [page: number]"
+    aliases: [ ]
+  add-balance:
+    name: addbalance
+    description: Додає кошти на баланс гравця
+    usage: "&cВикористання: /addbalance <player: string> <amount: number>"
+    aliases: [ ]
+  remove-balance:
+    name: removebalance
+    description: Знімає кошти з балансу гравця
+    usage: "&cВикористання: /removebalance <player: string> <amount: number>"
+    aliases: [ ]
+  set-balance:
+    name: setbalance
+    description: Встановлює баланс гравця
+    usage: "&cВикористання: /setbalance <player: string> <amount: number>"
+    aliases: [ ]
+...

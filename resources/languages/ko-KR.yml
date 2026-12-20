@@ -1,0 +1,51 @@
+---
+error.database: "&c요청을 처리하는 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."
+error.account.nonexistent: "&c요청한 계정을 찾을 수 없습니다."
+error.account.insufficient: "&c잔액이 부족합니다."
+error.amount.invalid: "&c입력한 금액이 올바르지 않습니다."
+error.amount.small: "&c입력한 금액이 너무 적습니다."
+error.amount.large: "&c입력한 금액이 너무 많습니다."
+error.rich.no_records: "&c표시할 잔액이 없습니다."
+error.pay.self: "&c자기 자신에게 송금할 수 없습니다."
+balance.info: "&a현재 잔액은 &e{amount}&a입니다. (순위 #{position})"
+balance.info.other: "&a{player}님의 현재 잔액은 &e{amount}&a입니다. (순위 #{position})"
+balance.pay: "&a{player}님에게 &f{amount}&a을(를) 보냈습니다."
+balance.pay.receive: "&a{player}님에게서 &f{amount}&a을(를) 받았습니다."
+balance.add: "&a{player}님의 잔액에 &e{amount}&a을(를) 추가했습니다."
+balance.remove: "&a{player}님의 잔액에서 &e{amount}&a을(를) 차감했습니다."
+balance.set: "&a{player}님의 잔액을 &e{amount}&a으로 설정했습니다."
+rich.header: "&a잔액 순위:"
+rich.entry: "&e{position}위. &a{player} - &e{amount}"
+rich.footer: "&a현재 순위는 &e#{position}&a입니다."
+commands:
+  balance:
+    name: balance
+    description: 현재 잔액을 표시합니다
+    usage: "&c사용법: /balance [player: string]"
+    aliases: [ ]
+  pay:
+    name: pay
+    description: 다른 플레이어에게 잔액을 보냅니다
+    usage: "&c사용법: /pay <player: string> <amount: number>"
+    aliases: [ ]
+  rich:
+    name: rich
+    description: 잔액 순위를 표시합니다
+    usage: "&c사용법: /rich [page: number]"
+    aliases: [ ]
+  add-balance:
+    name: addbalance
+    description: 플레이어의 잔액을 추가합니다
+    usage: "&c사용법: /addbalance <player: string> <amount: number>"
+    aliases: [ ]
+  remove-balance:
+    name: removebalance
+    description: 플레이어의 잔액을 차감합니다
+    usage: "&c사용법: /removebalance <player: string> <amount: number>"
+    aliases: [ ]
+  set-balance:
+    name: setbalance
+    description: 플레이어의 잔액을 설정합니다
+    usage: "&c사용법: /setbalance <player: string> <amount: number>"
+    aliases: [ ]
+...

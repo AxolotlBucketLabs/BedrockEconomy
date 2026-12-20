@@ -1,0 +1,51 @@
+---
+error.database: "&cリクエストの処理中にエラーが発生しました。しばらくしてからもう一度お試しください。"
+error.account.nonexistent: "&c指定したアカウントは存在しません。"
+error.account.insufficient: "&c残高が不足しています。"
+error.amount.invalid: "&c入力した金額が正しくありません。"
+error.amount.small: "&c入力した金額が小さすぎます。"
+error.amount.large: "&c入力した金額が大きすぎます。"
+error.rich.no_records: "&c表示できる残高がありません。"
+error.pay.self: "&c自分自身には送金できません。"
+balance.info: "&a現在の残高は &e{amount}&a です（順位 #{position}）。"
+balance.info.other: "&a{player} の現在の残高は &e{amount}&a です（順位 #{position}）。"
+balance.pay: "&f{amount}&a を {player} に送りました。"
+balance.pay.receive: "{player} から &f{amount}&a を受け取りました。"
+balance.add: "{player} の残高に &e{amount}&a を追加しました。"
+balance.remove: "{player} の残高から &e{amount}&a を差し引きました。"
+balance.set: "{player} の残高を &e{amount}&a に設定しました。"
+rich.header: "&a残高ランキング："
+rich.entry: "&e{position}位 &a{player} - &e{amount}"
+rich.footer: "&aあなたの現在の順位は &e#{position}&a です。"
+commands:
+  balance:
+    name: balance
+    description: 現在の残高を表示します
+    usage: "&c使い方: /balance [player: string]"
+    aliases: [ ]
+  pay:
+    name: pay
+    description: 他のプレイヤーに送金します
+    usage: "&c使い方: /pay <player: string> <amount: number>"
+    aliases: [ ]
+  rich:
+    name: rich
+    description: 残高ランキングを表示します
+    usage: "&c使い方: /rich [page: number]"
+    aliases: [ ]
+  add-balance:
+    name: addbalance
+    description: プレイヤーの残高を増やします
+    usage: "&c使い方: /addbalance <player: string> <amount: number>"
+    aliases: [ ]
+  remove-balance:
+    name: removebalance
+    description: プレイヤーの残高を減らします
+    usage: "&c使い方: /removebalance <player: string> <amount: number>"
+    aliases: [ ]
+  set-balance:
+    name: setbalance
+    description: プレイヤーの残高を設定します
+    usage: "&c使い方: /setbalance <player: string> <amount: number>"
+    aliases: [ ]
+...

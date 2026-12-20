@@ -1,0 +1,51 @@
+---
+error.database: "&cOcorreu um erro ao processar sua solicitação. Tente novamente mais tarde."
+error.account.nonexistent: "&cA conta que você tentou acessar não existe."
+error.account.insufficient: "&cSaldo insuficiente."
+error.amount.invalid: "&cO valor informado não é válido."
+error.amount.small: "&cO valor informado é muito baixo."
+error.amount.large: "&cO valor informado é muito alto."
+error.rich.no_records: "&cNão há saldos para exibir."
+error.pay.self: "&cVocê não pode transferir dinheiro para si mesmo."
+balance.info: "&aSeu saldo atual é &e{amount}&a. (posição #{position})"
+balance.info.other: "&aO saldo atual de {player} é &e{amount}&a. (posição #{position})"
+balance.pay: "&aVocê enviou &f{amount}&a para {player}."
+balance.pay.receive: "&aVocê recebeu &f{amount}&a de {player}."
+balance.add: "&aVocê adicionou &e{amount}&a ao saldo de {player}."
+balance.remove: "&aVocê retirou &e{amount}&a do saldo de {player}."
+balance.set: "&aO saldo de {player} agora é &e{amount}&a."
+rich.header: "&aMaiores saldos:"
+rich.entry: "&e{position}. &a{player} - &e{amount}"
+rich.footer: "&aSua posição atual é &e#{position}&a."
+commands:
+  balance:
+    name: balance
+    description: Mostra seu saldo atual
+    usage: "&cUso: /balance [player: string]"
+    aliases: [ ]
+  pay:
+    name: pay
+    description: Envia dinheiro do seu saldo para outro jogador
+    usage: "&cUso: /pay <player: string> <amount: number>"
+    aliases: [ ]
+  rich:
+    name: rich
+    description: Mostra o ranking de saldos
+    usage: "&cUso: /rich [page: number]"
+    aliases: [ ]
+  add-balance:
+    name: addbalance
+    description: Adiciona saldo a um jogador
+    usage: "&cUso: /addbalance <player: string> <amount: number>"
+    aliases: [ ]
+  remove-balance:
+    name: removebalance
+    description: Retira saldo de um jogador
+    usage: "&cUso: /removebalance <player: string> <amount: number>"
+    aliases: [ ]
+  set-balance:
+    name: setbalance
+    description: Define o saldo de um jogador
+    usage: "&cUso: /setbalance <player: string> <amount: number>"
+    aliases: [ ]
+...
