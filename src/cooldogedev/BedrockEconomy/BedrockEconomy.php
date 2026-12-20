@@ -63,14 +63,13 @@ final class BedrockEconomy extends PluginBase
 {
     use SingletonTrait;
 
-    private ConnectionPool $connector;
     private Currency $currency;
     private CurrencyManager $currencyManager;
 
     /**
-     * @var array<int, array{string, string}>|null
+     * @var array{string, string}
      */
-    private ?array $migrationInfo;
+    private array $migrationInfo;
 
     private bool $ready = false;
 
@@ -80,8 +79,8 @@ final class BedrockEconomy extends PluginBase
             $this->saveResource($resource->getFilename());
         }
 
-        $oldVersion = $this->getConfig()->get("config-version");
-        $oldProvider = $this->getConfig()->getNested("database.provider");
+        $oldVersion = $this->getStringConfig("config-version");
+        $oldProvider = $this->getNestedStringConfig("database.provider");
 
         if (!$this->checkConfig()) {
             throw new RuntimeException("Failed to generate a new config");
@@ -99,26 +98,26 @@ final class BedrockEconomy extends PluginBase
 
         BedrockEconomy::setInstance($this);
         BedrockEconomyAPI::init();
-        LanguageManager::init($this, $this->getConfig()->get("language"));
+        LanguageManager::init($this, $this->getNullableStringConfig("language"));
         MigrationRegistry::init();
 
-        class_alias(ClosureContext::class, libs\cooldogedev\libSQL\context\ClosureContext::class);
-        class_alias(ClosureContext::class, api\legacy\ClosureContext::class);
+        class_alias(ClosureContext::class, "cooldogedev\\BedrockEconomy\\libs\\cooldogedev\\libSQL\\context\\ClosureContext");
+        class_alias(ClosureContext::class, "cooldogedev\\BedrockEconomy\\api\\legacy\\ClosureContext");
 
         $this->migrationInfo = [$oldVersion, $oldProvider];
     }
 
     protected function onEnable(): void
     {
-        $this->connector = new ConnectionPool($this, $this->getConfig()->get("database"));
+        new ConnectionPool($this, $this->getDatabaseConfiguration());
         $this->currency = new Currency(
-            name: $this->getConfig()->getNested("currency.name"),
-            code: $this->getConfig()->getNested("currency.code"),
-            symbol: $this->getConfig()->getNested("currency.symbol"),
-            format: $this->getConfig()->getNested("currency.formatter"),
-            defaultAmount: $this->getConfig()->getNested("currency.default.amount"),
-            defaultDecimals: $this->getConfig()->getNested("currency.default.decimals"),
-            decimals: $this->getConfig()->getNested("currency.decimals")
+            name: $this->getNestedStringConfig("currency.name"),
+            code: $this->getNestedStringConfig("currency.code"),
+            symbol: $this->getNestedStringConfig("currency.symbol"),
+            format: $this->getNestedStringConfig("currency.formatter"),
+            defaultAmount: $this->getNestedIntConfig("currency.default.amount"),
+            defaultDecimals: $this->getNestedIntConfig("currency.default.decimals"),
+            decimals: $this->getNestedBoolConfig("currency.decimals")
         );
         $this->currencyManager = new CurrencyManager($this->currency);
 
@@ -145,16 +144,28 @@ final class BedrockEconomy extends PluginBase
                         return;
                     }
 
-                    Promise::all($promises)->onCompletion(fn () => $this->ready = true, fn () => $this->ready = true);
+                    Promise::all($promises)->onCompletion(
+                        function (array $_results): void {
+                            $this->ready = true;
+                        },
+                        function (): void {
+                            $this->ready = true;
+                        }
+                    );
                 }
             ),
             delay: 0
         );
 
         $this->getServer()->getPluginManager()->registerEvents(new EventListener($this), $this);
+        $scoreHud = $this->getServer()->getPluginManager()->getPlugin("ScoreHud");
+        if ($scoreHud !== null && $scoreHud->isEnabled()) {
+            $this->getServer()->getPluginManager()->registerEvents(new ScoreHudIntegration($this), $this);
+        }
         $this->registerCommands();
 
-        if ($this->getConfig()->get("cache-invalidation") === 0) {
+        $cacheInvalidation = $this->getNestedIntConfig("cache.invalidation");
+        if ($cacheInvalidation === 0) {
             return;
         }
 
@@ -166,7 +177,7 @@ final class BedrockEconomy extends PluginBase
 
                 GlobalCache::invalidate();
             }),
-            period: $this->getConfig()->getNested("cache.invalidation") * 20
+            period: $cacheInvalidation * 20
         );
     }
 
@@ -218,17 +229,131 @@ final class BedrockEconomy extends PluginBase
         foreach ($commandsData as $key => $commandData) {
             $className = $classMap[$key] ?? null;
 
-            if ($className === null) {
+            if ($className === null || !is_array($commandData)) {
                 continue;
             }
 
-            $command = new $className($this, $commandData["name"], $commandData["description"], $commandData["aliases"]);
-            $command->setUsage(TextFormat::colorize($commandData["usage"]));
+            $name = $commandData["name"] ?? null;
+            $description = $commandData["description"] ?? null;
+            $usage = $commandData["usage"] ?? null;
+            $aliases = $commandData["aliases"] ?? null;
+            if (!is_string($name) || !is_string($description) || !is_string($usage) || !is_array($aliases)) {
+                $this->getLogger()->warning("Skipping command configuration with invalid fields for " . $key);
+                continue;
+            }
+
+            $validatedAliases = [];
+            foreach ($aliases as $alias) {
+                if (!is_string($alias)) {
+                    $this->getLogger()->warning("Skipping command configuration with invalid aliases for " . $key);
+                    continue 2;
+                }
+                $validatedAliases[] = $alias;
+            }
+
+            $command = new $className($this, $name, $description, $validatedAliases);
+            $command->setUsage(TextFormat::colorize($usage));
 
             $commands[] = $command;
         }
 
         $this->getServer()->getCommandMap()->registerAll("bedrockeconomy", $commands);
+    }
+
+    private function getStringConfig(string $key): string
+    {
+        $value = $this->getConfig()->get($key);
+        if (!is_string($value)) {
+            throw new RuntimeException("Configuration value '$key' must be a string");
+        }
+        return $value;
+    }
+
+    private function getNullableStringConfig(string $key): ?string
+    {
+        $value = $this->getConfig()->get($key);
+        if ($value !== null && !is_string($value)) {
+            throw new RuntimeException("Configuration value '$key' must be a string");
+        }
+        return $value;
+    }
+
+    private function getNestedStringConfig(string $key): string
+    {
+        $value = $this->getConfig()->getNested($key);
+        if (!is_string($value)) {
+            throw new RuntimeException("Configuration value '$key' must be a string");
+        }
+        return $value;
+    }
+
+    private function getNestedIntConfig(string $key): int
+    {
+        $value = $this->getConfig()->getNested($key);
+        if (!is_int($value)) {
+            throw new RuntimeException("Configuration value '$key' must be an integer");
+        }
+        return $value;
+    }
+
+    private function getNestedBoolConfig(string $key): bool
+    {
+        $value = $this->getConfig()->getNested($key);
+        if (!is_bool($value)) {
+            throw new RuntimeException("Configuration value '$key' must be a boolean");
+        }
+        return $value;
+    }
+
+    /**
+     * @return array{
+     *     provider: "mysql"|"sqlite",
+     *     threads: int,
+     *     mysql?: array{host: string, username: string, password: string, database: string, port: int},
+     *     sqlite?: array{path: string}
+     * }
+     */
+    private function getDatabaseConfiguration(): array
+    {
+        $configuration = $this->getConfig()->get("database");
+        if (!is_array($configuration)) {
+            throw new RuntimeException("Configuration value 'database' must be a map");
+        }
+
+        $provider = $configuration["provider"] ?? null;
+        $threads = $configuration["threads"] ?? null;
+        if (($provider !== "mysql" && $provider !== "sqlite") || !is_int($threads) || $threads < 1) {
+            throw new RuntimeException("Database provider and thread count are invalid");
+        }
+
+        if ($provider === "mysql") {
+            $mysql = $configuration["mysql"] ?? null;
+            if (!is_array($mysql)) {
+                throw new RuntimeException("MySQL configuration is missing");
+            }
+            $host = $mysql["host"] ?? null;
+            $username = $mysql["username"] ?? null;
+            $password = $mysql["password"] ?? null;
+            $database = $mysql["database"] ?? null;
+            $port = $mysql["port"] ?? null;
+            if (!is_string($host) || !is_string($username) || !is_string($password) || !is_string($database) || !is_int($port)) {
+                throw new RuntimeException("MySQL connection settings are invalid");
+            }
+
+            return [
+                "provider" => $provider,
+                "threads" => $threads,
+                "mysql" => ["host" => $host, "username" => $username, "password" => $password, "database" => $database, "port" => $port]
+            ];
+        }
+
+        $sqlite = $configuration["sqlite"] ?? null;
+        $path = is_array($sqlite) ? ($sqlite["path"] ?? null) : null;
+        if (!is_string($path)) {
+            throw new RuntimeException("SQLite database path is invalid");
+        }
+
+        return ["provider" => $provider, "threads" => $threads, "sqlite" => ["path" => $path]];
     }
 
     public function getCurrency(): Currency
