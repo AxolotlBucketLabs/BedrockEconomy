@@ -131,7 +131,7 @@ final class BedrockEconomy extends PluginBase
                     $promises = [];
 
                     foreach (MigrationRegistry::get($oldVersion) as $migrationClass) {
-                        $migration = new $migrationClass($this);
+                        $migration = MigrationRegistry::create($migrationClass, $this);
                         $promise = $migration->run($oldProvider);
                         if ($promise !== null) {
                             $promises[] = $promise;
@@ -209,19 +209,8 @@ final class BedrockEconomy extends PluginBase
 
         $commandsData = LanguageManager::getArray("commands");
 
-        $classMap = [
-            "balance" => BalanceCommand::class,
-            "pay" => PayCommand::class,
-            "rich" => RichCommand::class,
-            "add-balance" => AddBalanceCommand::class,
-            "remove-balance" => RemoveBalanceCommand::class,
-            "set-balance" => SetBalanceCommand::class,
-        ];
-
         foreach ($commandsData as $key => $commandData) {
-            $className = $classMap[$key] ?? null;
-
-            if ($className === null || !is_array($commandData)) {
+            if (!is_array($commandData)) {
                 continue;
             }
 
@@ -243,7 +232,18 @@ final class BedrockEconomy extends PluginBase
                 $validatedAliases[] = $alias;
             }
 
-            $command = new $className($this, $name, $description, $validatedAliases);
+            $command = match ($key) {
+                "balance" => new BalanceCommand($this, $name, $description, $validatedAliases),
+                "pay" => new PayCommand($this, $name, $description, $validatedAliases),
+                "rich" => new RichCommand($this, $name, $description, $validatedAliases),
+                "add-balance" => new AddBalanceCommand($this, $name, $description, $validatedAliases),
+                "remove-balance" => new RemoveBalanceCommand($this, $name, $description, $validatedAliases),
+                "set-balance" => new SetBalanceCommand($this, $name, $description, $validatedAliases),
+                default => null,
+            };
+            if ($command === null) {
+                continue;
+            }
             $command->setUsage(TextFormat::colorize($usage));
 
             $commands[] = $command;

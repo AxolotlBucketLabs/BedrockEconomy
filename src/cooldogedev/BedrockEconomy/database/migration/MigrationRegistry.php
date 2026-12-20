@@ -33,10 +33,13 @@ namespace cooldogedev\BedrockEconomy\database\migration;
 use cooldogedev\BedrockEconomy\database\constant\MigrationVersion;
 use cooldogedev\BedrockEconomy\database\migration\economyapi\Migration as EconomyAPI;
 use cooldogedev\BedrockEconomy\database\migration\v2_1_2\Migration as v2_1_2;
+use cooldogedev\BedrockEconomy\BedrockEconomy;
 use cooldogedev\BedrockEconomy\database\migration\v4_0_3\Migration as v_4_0_3;
+use LogicException;
 
 final class MigrationRegistry
 {
+    /** @var list<class-string<BaseMigration>> */
     private static array $migrations = [];
 
     public static function init(): void
@@ -53,12 +56,13 @@ final class MigrationRegistry
     {
         $migrations = [];
 
-        /**
-         * @var class-string<BaseMigration> $migration
-         */
         foreach (MigrationRegistry::$migrations as $migration) {
-            $min = $migration::getMin();
-            $max = $migration::getMax();
+            [$min, $max] = match ($migration) {
+                EconomyAPI::class => [EconomyAPI::getMin(), EconomyAPI::getMax()],
+                v2_1_2::class => [v2_1_2::getMin(), v2_1_2::getMax()],
+                v_4_0_3::class => [v_4_0_3::getMin(), v_4_0_3::getMax()],
+                default => throw new LogicException("Unknown migration class " . $migration),
+            };
 
             if ($min !== MigrationVersion::VERSION_ANY && !version_compare($version, $min, ">=")) {
                 continue;
@@ -74,6 +78,17 @@ final class MigrationRegistry
         return $migrations;
     }
 
+    public static function create(string $migration, BedrockEconomy $plugin): BaseMigration
+    {
+        return match ($migration) {
+            EconomyAPI::class => new EconomyAPI($plugin),
+            v2_1_2::class => new v2_1_2($plugin),
+            v_4_0_3::class => new v_4_0_3($plugin),
+            default => throw new LogicException("Unknown migration class " . $migration),
+        };
+    }
+
+    /** @param class-string<BaseMigration> $migration */
     private static function register(string $migration): void
     {
         MigrationRegistry::$migrations[] = $migration;
