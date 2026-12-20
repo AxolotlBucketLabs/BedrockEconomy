@@ -10,7 +10,7 @@ error.amount.large: "&cSố tiền bạn nhập quá lớn."
 
 error.rich.no_records: "&cKhông có dữ liệu để hiển thị."
 
-error.pay.self: "&cBạn không thể tự trả tiền cho chính mình."
+error.pay.self: "&cBạn không thể chuyển tiền cho chính mình."
 
 balance.info: "&aSố dư hiện tại của bạn là &e{amount}&a. (Hạng #{position})"
 balance.info.other: "&aSố dư hiện tại của {player} là &e{amount}&a. (Hạng #{position})"
@@ -57,4 +57,4 @@ commands:
     description: Đặt số dư của người chơi
     usage: "&cCách dùng /setbalance <người chơi: string> <số tiền: number>"
     aliases: [ ]
-... 
+...
