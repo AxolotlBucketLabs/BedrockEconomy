@@ -31,26 +31,24 @@ declare(strict_types=1);
 namespace cooldogedev\BedrockEconomy\command;
 
 use cooldogedev\BedrockEconomy\api\BedrockEconomyAPI;
-use cooldogedev\BedrockEconomy\command\argument\FloatArgument;
+use cooldogedev\BedrockEconomy\command\argument\AmountArgument;
 use cooldogedev\BedrockEconomy\command\constant\PermissionList;
 use cooldogedev\BedrockEconomy\currency\CurrencyFormatter;
-use cooldogedev\BedrockEconomy\database\constant\Limits;
+use cooldogedev\BedrockEconomy\currency\CurrencyAmount;
 use cooldogedev\BedrockEconomy\database\exception\InsufficientFundsException;
 use cooldogedev\BedrockEconomy\database\exception\RecordNotFoundException;
 use cooldogedev\BedrockEconomy\language\KnownMessages;
 use cooldogedev\BedrockEconomy\language\LanguageManager;
 use cooldogedev\BedrockEconomy\language\TranslationKeys;
 use cooldogedev\libSQL\exception\SQLException;
-use CortexPE\Commando\args\IntegerArgument;
 use CortexPE\Commando\args\RawStringArgument;
-use CortexPE\Commando\BaseCommand;
 use CortexPE\Commando\constraint\InGameRequiredConstraint;
 use Generator;
 use pocketmine\command\CommandSender;
 use pocketmine\player\Player;
 use SOFe\AwaitGenerator\Await;
 
-final class PayCommand extends BaseCommand
+final class PayCommand extends EconomyCommand
 {
     private const ARGUMENT_TARGET = "target";
     private const ARGUMENT_AMOUNT = "amount";
@@ -64,14 +62,15 @@ final class PayCommand extends BaseCommand
         $this->registerArgument(0, new RawStringArgument(PayCommand::ARGUMENT_TARGET));
 
         if ($this->getOwningPlugin()->getCurrency()->decimals) {
-            $this->registerArgument(1, new FloatArgument(PayCommand::ARGUMENT_AMOUNT));
+            $this->registerArgument(1, new AmountArgument(PayCommand::ARGUMENT_AMOUNT, true));
         } else {
-            $this->registerArgument(1, new IntegerArgument(PayCommand::ARGUMENT_AMOUNT));
+            $this->registerArgument(1, new AmountArgument(PayCommand::ARGUMENT_AMOUNT, false));
         }
     }
 
     /**
      * @param Player $sender
+     * @param array{target: string, amount: string} $args
      */
     public function onRun(CommandSender $sender, string $aliasUsed, array $args): void
     {
@@ -80,7 +79,7 @@ final class PayCommand extends BaseCommand
         }
 
         $player = $args[PayCommand::ARGUMENT_TARGET];
-        $amount = $args[PayCommand::ARGUMENT_AMOUNT];
+        $amountInput = $args[PayCommand::ARGUMENT_AMOUNT];
 
         $playerExact = $this->getOwningPlugin()->getServer()->getPlayerExact($player);
 
@@ -93,27 +92,24 @@ final class PayCommand extends BaseCommand
             return;
         }
 
-        if (!is_numeric($amount)) {
-            $sender->sendMessage(LanguageManager::getString(KnownMessages::ERROR_AMOUNT_INVALID));
-            return;
-        }
-
-        if ($amount <= 0) {
+        if (str_starts_with($amountInput, "-")) {
             $sender->sendMessage(LanguageManager::getString(KnownMessages::ERROR_AMOUNT_SMALL));
             return;
         }
 
-        if ($amount > Limits::INT63_MAX) {
+        $parsedAmount = CurrencyAmount::parse($amountInput, $this->getOwningPlugin()->getCurrency()->decimals);
+        if ($parsedAmount === "too-large") {
             $sender->sendMessage(LanguageManager::getString(KnownMessages::ERROR_AMOUNT_LARGE));
             return;
         }
-
-        $amount = explode(".", (string)$amount);
-
-        $balance = (int)$amount[0];
-        $decimals = (int)($amount[1] ?? 0);
-        if ($decimals >= 100) {
-            $decimals = 99;
+        if ($parsedAmount === null) {
+            $sender->sendMessage(LanguageManager::getString(KnownMessages::ERROR_AMOUNT_INVALID));
+            return;
+        }
+        ["amount" => $balance, "decimals" => $decimals] = $parsedAmount;
+        if ($balance === 0 && $decimals === 0) {
+            $sender->sendMessage(LanguageManager::getString(KnownMessages::ERROR_AMOUNT_SMALL));
+            return;
         }
 
         Await::f2c(

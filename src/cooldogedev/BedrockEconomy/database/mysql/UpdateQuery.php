@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace cooldogedev\BedrockEconomy\database\mysql;
 
+use cooldogedev\BedrockEconomy\currency\CurrencyAmount;
 use cooldogedev\BedrockEconomy\database\constant\UpdateMode;
 use cooldogedev\BedrockEconomy\database\exception\RecordNotFoundException;
 use cooldogedev\BedrockEconomy\database\exception\InsufficientFundsException;
@@ -54,15 +55,15 @@ final class UpdateQuery extends MySQLQuery
      */
     public function onRun(mysqli $connection): void
     {
-        $amount = $this->amount . "." . $this->decimals;
+        $amount = CurrencyAmount::toDatabaseString($this->amount, $this->decimals);
         $connection->begin_transaction();
 
         // check if account exists
-        $checkQuery = $connection->prepare("SELECT * FROM " . $this->table . " WHERE xuid = ? OR username = ?");
-        $checkQuery->bind_param("ss", $this->getRef($this->xuid), $this->getRef($this->username));
-        $checkQuery->execute();
+        $checkQuery = $this->prepareStatement($connection, "SELECT * FROM " . $this->table . " WHERE xuid = ? OR username = ?");
+        $this->bindParameters($connection, $checkQuery, "ss", $this->getRef($this->xuid), $this->getRef($this->username));
+        $this->executeStatement($checkQuery);
 
-        $checkResult = $checkQuery->get_result();
+        $checkResult = $this->getStatementResult($checkQuery);
 
         if ($checkResult->num_rows === 0) {
             $connection->rollback();
@@ -80,15 +81,15 @@ final class UpdateQuery extends MySQLQuery
         };
 
         // update account
-        $updateQuery = $connection->prepare($updateQuery);
+        $updateQuery = $this->prepareStatement($connection, $updateQuery);
 
         if ($this->mode === UpdateMode::SUBTRACT) {
-            $updateQuery->bind_param("issi", $amount, $this->getRef($this->xuid), $this->getRef($this->username), $amount);
+            $this->bindParameters($connection, $updateQuery, "ssss", $amount, $this->getRef($this->xuid), $this->getRef($this->username), $amount);
         } else {
-            $updateQuery->bind_param("iss", $amount, $this->getRef($this->xuid), $this->getRef($this->username));
+            $this->bindParameters($connection, $updateQuery, "sss", $amount, $this->getRef($this->xuid), $this->getRef($this->username));
         }
 
-        $updateQuery->execute();
+        $this->executeStatement($updateQuery);
 
         if ($updateQuery->affected_rows === 0 && $this->mode === UpdateMode::SUBTRACT) {
             $connection->rollback();
@@ -104,6 +105,7 @@ final class UpdateQuery extends MySQLQuery
             );
         }
 
+        $updated = $updateQuery->affected_rows > 0;
         $connection->commit();
 
         $checkResult->free();
@@ -111,6 +113,6 @@ final class UpdateQuery extends MySQLQuery
         $checkQuery->close();
         $updateQuery->close();
 
-        $this->setResult($connection->affected_rows > 0);
+        $this->setResult($updated);
     }
 }

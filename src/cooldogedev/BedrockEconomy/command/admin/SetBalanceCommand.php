@@ -30,25 +30,23 @@ declare(strict_types=1);
 
 namespace cooldogedev\BedrockEconomy\command\admin;
 
+use cooldogedev\BedrockEconomy\command\EconomyCommand;
 use cooldogedev\BedrockEconomy\api\BedrockEconomyAPI;
-use cooldogedev\BedrockEconomy\command\argument\FloatArgument;
+use cooldogedev\BedrockEconomy\command\argument\AmountArgument;
 use cooldogedev\BedrockEconomy\command\constant\PermissionList;
 use cooldogedev\BedrockEconomy\currency\CurrencyFormatter;
-use cooldogedev\BedrockEconomy\database\constant\Limits;
+use cooldogedev\BedrockEconomy\currency\CurrencyAmount;
 use cooldogedev\BedrockEconomy\database\exception\RecordNotFoundException;
 use cooldogedev\BedrockEconomy\language\KnownMessages;
 use cooldogedev\BedrockEconomy\language\LanguageManager;
 use cooldogedev\BedrockEconomy\language\TranslationKeys;
 use cooldogedev\libSQL\exception\SQLException;
-use CortexPE\Commando\args\IntegerArgument;
 use CortexPE\Commando\args\RawStringArgument;
-use CortexPE\Commando\BaseCommand;
 use Generator;
 use pocketmine\command\CommandSender;
 use SOFe\AwaitGenerator\Await;
-use function is_numeric;
 
-final class SetBalanceCommand extends BaseCommand
+final class SetBalanceCommand extends EconomyCommand
 {
     private const ARGUMENT_PLAYER = "player";
     private const ARGUMENT_AMOUNT = "amount";
@@ -60,12 +58,13 @@ final class SetBalanceCommand extends BaseCommand
         $this->registerArgument(0, new RawStringArgument(SetBalanceCommand::ARGUMENT_PLAYER));
 
         if ($this->getOwningPlugin()->getCurrency()->decimals) {
-            $this->registerArgument(1, new FloatArgument(SetBalanceCommand::ARGUMENT_AMOUNT));
+            $this->registerArgument(1, new AmountArgument(SetBalanceCommand::ARGUMENT_AMOUNT, true));
         } else {
-            $this->registerArgument(1, new IntegerArgument(SetBalanceCommand::ARGUMENT_AMOUNT));
+            $this->registerArgument(1, new AmountArgument(SetBalanceCommand::ARGUMENT_AMOUNT, false));
         }
     }
 
+    /** @param array{player: string, amount: string} $args */
     public function onRun(CommandSender $sender, string $aliasUsed, array $args): void
     {
         if (!$this->getOwningPlugin()->isReady()) {
@@ -73,7 +72,7 @@ final class SetBalanceCommand extends BaseCommand
         }
 
         $player = $args[SetBalanceCommand::ARGUMENT_PLAYER];
-        $amount = $args[SetBalanceCommand::ARGUMENT_AMOUNT];
+        $amountInput = $args[SetBalanceCommand::ARGUMENT_AMOUNT];
 
         $playerExact = $this->getOwningPlugin()->getServer()->getPlayerExact($player);
 
@@ -81,28 +80,21 @@ final class SetBalanceCommand extends BaseCommand
             $player = $playerExact->getName();
         }
 
-        if (!is_numeric($amount)) {
-            $sender->sendMessage(LanguageManager::getString(KnownMessages::ERROR_AMOUNT_INVALID));
-            return;
-        }
-
-        if ($amount < 0) {
+        if (str_starts_with($amountInput, "-")) {
             $sender->sendMessage(LanguageManager::getString(KnownMessages::ERROR_AMOUNT_SMALL));
             return;
         }
 
-        if ($amount > Limits::INT63_MAX) {
+        $parsedAmount = CurrencyAmount::parse($amountInput, $this->getOwningPlugin()->getCurrency()->decimals);
+        if ($parsedAmount === "too-large") {
             $sender->sendMessage(LanguageManager::getString(KnownMessages::ERROR_AMOUNT_LARGE));
             return;
         }
-
-        $amount = explode(".", (string)$amount);
-
-        $balance = (int)$amount[0];
-        $decimals = (int)($amount[1] ?? 0);
-        if ($decimals >= 100) {
-            $decimals = 99;
+        if ($parsedAmount === null) {
+            $sender->sendMessage(LanguageManager::getString(KnownMessages::ERROR_AMOUNT_INVALID));
+            return;
         }
+        ["amount" => $balance, "decimals" => $decimals] = $parsedAmount;
 
         Await::f2c(
             function () use ($sender, $player, $balance, $decimals): Generator {

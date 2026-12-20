@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace cooldogedev\BedrockEconomy\database\mysql;
 
+use cooldogedev\BedrockEconomy\currency\CurrencyAmount;
 use cooldogedev\BedrockEconomy\database\exception\RecordNotFoundException;
 use cooldogedev\BedrockEconomy\database\exception\InsufficientFundsException;
 use cooldogedev\BedrockEconomy\database\helper\AccountHolder;
@@ -58,15 +59,15 @@ final class TransferQuery extends MySQLQuery
      */
     public function onRun(mysqli $connection): void
     {
-        $amount = $this->amount . "." . $this->decimals;
+        $amount = CurrencyAmount::toDatabaseString($this->amount, $this->decimals);
         $connection->begin_transaction();
 
         // check if the source account exists
-        $sourceQuery = $connection->prepare("SELECT * FROM " . $this->table . " WHERE xuid = ? OR username = ?");
-        $sourceQuery->bind_param("ss", $this->getRef($this->xuid), $this->getRef($this->username));
-        $sourceQuery->execute();
+        $sourceQuery = $this->prepareStatement($connection, "SELECT * FROM " . $this->table . " WHERE xuid = ? OR username = ?");
+        $this->bindParameters($connection, $sourceQuery, "ss", $this->getRef($this->xuid), $this->getRef($this->username));
+        $this->executeStatement($sourceQuery);
 
-        $sourceResult = $sourceQuery->get_result();
+        $sourceResult = $this->getStatementResult($sourceQuery);
 
         if ($sourceResult->num_rows === 0) {
             $connection->rollback();
@@ -76,11 +77,11 @@ final class TransferQuery extends MySQLQuery
         }
 
         // check if the target account exists
-        $targetQuery = $connection->prepare("SELECT * FROM " . $this->table . " WHERE xuid = ? OR username = ?");
-        $targetQuery->bind_param("ss", $this->getRef($this->targetXuid), $this->getRef($this->targetUsername));
-        $targetQuery->execute();
+        $targetQuery = $this->prepareStatement($connection, "SELECT * FROM " . $this->table . " WHERE xuid = ? OR username = ?");
+        $this->bindParameters($connection, $targetQuery, "ss", $this->getRef($this->targetXuid), $this->getRef($this->targetUsername));
+        $this->executeStatement($targetQuery);
 
-        $targetResult = $targetQuery->get_result();
+        $targetResult = $this->getStatementResult($targetQuery);
 
         if ($targetResult->num_rows === 0) {
             $connection->rollback();
@@ -90,9 +91,9 @@ final class TransferQuery extends MySQLQuery
         }
 
         // subtract the money from the source account
-        $sourceUpdateQuery = $connection->prepare("UPDATE " . $this->table . " SET amount = amount - ? WHERE (xuid = ? OR username = ?) AND amount >= ?");
-        $sourceUpdateQuery->bind_param("issi", $amount, $this->getRef($this->xuid), $this->getRef($this->username), $amount);
-        $sourceUpdateQuery->execute();
+        $sourceUpdateQuery = $this->prepareStatement($connection, "UPDATE " . $this->table . " SET amount = amount - ? WHERE (xuid = ? OR username = ?) AND amount >= ?");
+        $this->bindParameters($connection, $sourceUpdateQuery, "ssss", $amount, $this->getRef($this->xuid), $this->getRef($this->username), $amount);
+        $this->executeStatement($sourceUpdateQuery);
 
         if ($sourceUpdateQuery->affected_rows === 0) {
             $connection->rollback();
@@ -102,9 +103,9 @@ final class TransferQuery extends MySQLQuery
         }
 
         // add the money to the target account
-        $targetUpdateQuery = $connection->prepare("UPDATE " . $this->table . " SET amount = amount + ? WHERE xuid = ? OR username = ?");
-        $targetUpdateQuery->bind_param("iss", $amount, $this->getRef($this->targetXuid), $this->getRef($this->targetUsername));
-        $targetUpdateQuery->execute();
+        $targetUpdateQuery = $this->prepareStatement($connection, "UPDATE " . $this->table . " SET amount = amount + ? WHERE xuid = ? OR username = ?");
+        $this->bindParameters($connection, $targetUpdateQuery, "sss", $amount, $this->getRef($this->targetXuid), $this->getRef($this->targetUsername));
+        $this->executeStatement($targetUpdateQuery);
 
         if ($targetUpdateQuery->affected_rows === 0) {
             $connection->rollback();
@@ -113,6 +114,7 @@ final class TransferQuery extends MySQLQuery
             );
         }
 
+        $sourceUpdated = $sourceUpdateQuery->affected_rows > 0;
         $connection->commit();
 
         $targetResult->free();
@@ -123,6 +125,6 @@ final class TransferQuery extends MySQLQuery
         $targetUpdateQuery->close();
         $sourceUpdateQuery->close();
 
-        $this->setResult($connection->affected_rows > 0 );
+        $this->setResult($sourceUpdated);
     }
 }

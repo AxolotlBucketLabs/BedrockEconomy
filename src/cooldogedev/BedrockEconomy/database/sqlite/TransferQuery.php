@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace cooldogedev\BedrockEconomy\database\sqlite;
 
+use cooldogedev\BedrockEconomy\currency\CurrencyAmount;
 use cooldogedev\BedrockEconomy\database\exception\RecordNotFoundException;
 use cooldogedev\BedrockEconomy\database\exception\InsufficientFundsException;
 use cooldogedev\BedrockEconomy\database\helper\AccountHolder;
@@ -56,69 +57,69 @@ final class TransferQuery extends SQLiteQuery
      */
     public function onRun(SQLite3 $connection): void
     {
-        $amount = $this->amount . "." . $this->decimals;
-        $connection->exec("BEGIN TRANSACTION");
+        $amount = CurrencyAmount::toDatabaseString($this->amount, $this->decimals);
+        $this->executeSql($connection, "BEGIN TRANSACTION");
 
         // check if the source account exists
-        $sourceQuery = $connection->prepare("SELECT * FROM " . $this->table . " WHERE xuid = ? OR username = ?");
-        $sourceQuery->bindValue(1, $this->xuid);
-        $sourceQuery->bindValue(2, $this->username);
+        $sourceQuery = $this->prepareStatement($connection, "SELECT * FROM " . $this->table . " WHERE xuid = ? OR username = ?");
+        $this->bindParameter($connection, $sourceQuery, 1, $this->xuid);
+        $this->bindParameter($connection, $sourceQuery, 2, $this->username);
 
-        $sourceResult = $sourceQuery->execute();
+        $sourceResult = $this->executeStatement($connection, $sourceQuery);
 
         if ($sourceResult->fetchArray(SQLITE3_ASSOC) === false) {
-            $connection->exec("ROLLBACK");
+            $this->executeSql($connection, "ROLLBACK");
             throw new RecordNotFoundException(
                 _message: "Account not found for xuid " . $this->xuid . " or username " . $this->username
             );
         }
 
         // check if the target account exists
-        $targetQuery = $connection->prepare("SELECT * FROM " . $this->table . " WHERE xuid = ? OR username = ?");
-        $targetQuery->bindValue(1, $this->targetXuid);
-        $targetQuery->bindValue(2, $this->targetUsername);
+        $targetQuery = $this->prepareStatement($connection, "SELECT * FROM " . $this->table . " WHERE xuid = ? OR username = ?");
+        $this->bindParameter($connection, $targetQuery, 1, $this->targetXuid);
+        $this->bindParameter($connection, $targetQuery, 2, $this->targetUsername);
 
-        $targetResult = $targetQuery->execute();
+        $targetResult = $this->executeStatement($connection, $targetQuery);
 
         if ($targetResult->fetchArray(SQLITE3_ASSOC) === false) {
-            $connection->exec("ROLLBACK");
+            $this->executeSql($connection, "ROLLBACK");
             throw new RecordNotFoundException(
                 _message: "Account not found for xuid " . $this->targetXuid . " or username " . $this->targetUsername
             );
         }
 
         // subtract the money from the source account
-        $sourceUpdateQuery = $connection->prepare("UPDATE " . $this->table . " SET amount = amount - ? WHERE (xuid = ? OR username = ?) AND amount >= ?");
-        $sourceUpdateQuery->bindValue(1, $amount);
-        $sourceUpdateQuery->bindValue(2, $this->xuid);
-        $sourceUpdateQuery->bindValue(3, $this->username);
-        $sourceUpdateQuery->bindValue(4, $amount);
+        $sourceUpdateQuery = $this->prepareStatement($connection, "UPDATE " . $this->table . " SET amount = amount - ? WHERE (xuid = ? OR username = ?) AND amount >= ?");
+        $this->bindParameter($connection, $sourceUpdateQuery, 1, $amount);
+        $this->bindParameter($connection, $sourceUpdateQuery, 2, $this->xuid);
+        $this->bindParameter($connection, $sourceUpdateQuery, 3, $this->username);
+        $this->bindParameter($connection, $sourceUpdateQuery, 4, $amount);
 
-        $sourceUpdateResult = $sourceUpdateQuery->execute();
+        $sourceUpdateResult = $this->executeStatement($connection, $sourceUpdateQuery);
 
-        if ($connection->changes() === 0) {
-            $connection->exec("ROLLBACK");
+        if ($connection->changes() <= 0) {
+            $this->executeSql($connection, "ROLLBACK");
             throw new InsufficientFundsException(
                 _message: "Insufficient funds for xuid " . $this->xuid . " or username " . $this->username
             );
         }
 
         // add the money to the target account
-        $targetUpdateQuery = $connection->prepare("UPDATE " . $this->table . " SET amount = amount + ? WHERE xuid = ? OR username = ?");
-        $targetUpdateQuery->bindValue(1, $amount);
-        $targetUpdateQuery->bindValue(2, $this->targetXuid);
-        $targetUpdateQuery->bindValue(3, $this->targetUsername);
+        $targetUpdateQuery = $this->prepareStatement($connection, "UPDATE " . $this->table . " SET amount = amount + ? WHERE xuid = ? OR username = ?");
+        $this->bindParameter($connection, $targetUpdateQuery, 1, $amount);
+        $this->bindParameter($connection, $targetUpdateQuery, 2, $this->targetXuid);
+        $this->bindParameter($connection, $targetUpdateQuery, 3, $this->targetUsername);
 
-        $targetUpdateResult = $targetUpdateQuery->execute();
+        $targetUpdateResult = $this->executeStatement($connection, $targetUpdateQuery);
 
-        if ($connection->changes() === 0) {
-            $connection->exec("ROLLBACK");
+        if ($connection->changes() <= 0) {
+            $this->executeSql($connection, "ROLLBACK");
             throw new RecordNotFoundException(
                 _message: "Account not found for xuid " . $this->targetXuid . " or username " . $this->targetUsername
             );
         }
 
-        $connection->exec("COMMIT");
+        $this->executeSql($connection, "COMMIT");
 
         $targetResult->finalize();
         $sourceResult->finalize();

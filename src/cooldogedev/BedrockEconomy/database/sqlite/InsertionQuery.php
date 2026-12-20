@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace cooldogedev\BedrockEconomy\database\sqlite;
 
+use cooldogedev\BedrockEconomy\currency\CurrencyAmount;
 use cooldogedev\BedrockEconomy\database\exception\RecordAlreadyExistsException;
 use cooldogedev\BedrockEconomy\database\helper\AccountHolder;
 use cooldogedev\BedrockEconomy\database\helper\TableHolder;
@@ -48,38 +49,39 @@ final class InsertionQuery extends SQLiteQuery
      */
     public function onRun(SQLite3 $connection): void
     {
-        $amount = $this->amount . "." . $this->decimals;
-        $connection->exec("BEGIN TRANSACTION");
+        $amount = CurrencyAmount::toDatabaseString($this->amount, $this->decimals);
+        $this->executeSql($connection, "BEGIN TRANSACTION");
 
         // check if account exists
-        $checkQuery = $connection->prepare("SELECT * FROM " . $this->table . " WHERE xuid = ? OR username = ?");
-        $checkQuery->bindValue(1, $this->xuid);
-        $checkQuery->bindValue(2, $this->username);
-        $checkResult = $checkQuery->execute();
+        $checkQuery = $this->prepareStatement($connection, "SELECT * FROM " . $this->table . " WHERE xuid = ? OR username = ?");
+        $this->bindParameter($connection, $checkQuery, 1, $this->xuid);
+        $this->bindParameter($connection, $checkQuery, 2, $this->username);
+        $checkResult = $this->executeStatement($connection, $checkQuery);
 
         if ($checkResult->fetchArray(SQLITE3_ASSOC) !== false) {
-            $connection->exec("ROLLBACK");
+            $this->executeSql($connection, "ROLLBACK");
             throw new RecordAlreadyExistsException(
                 _message: "Account already exists for xuid " . $this->xuid . " or username " . $this->username
             );
         }
 
-        $insertionQuery = $connection->prepare("INSERT OR IGNORE INTO " . $this->table . " (xuid, username, amount) VALUES (?, ?, ?)");
-        $insertionQuery->bindValue(1, $this->xuid);
-        $insertionQuery->bindValue(2, $this->username);
-        $insertionQuery->bindValue(3, $amount);
-        $insertionQuery->execute();
+        $insertionQuery = $this->prepareStatement($connection, "INSERT OR IGNORE INTO " . $this->table . " (xuid, username, amount) VALUES (?, ?, ?)");
+        $this->bindParameter($connection, $insertionQuery, 1, $this->xuid);
+        $this->bindParameter($connection, $insertionQuery, 2, $this->username);
+        $this->bindParameter($connection, $insertionQuery, 3, $amount);
+        $insertionResult = $this->executeStatement($connection, $insertionQuery);
 
         if ($connection->changes() === 0) {
-            $connection->exec("ROLLBACK");
+            $this->executeSql($connection, "ROLLBACK");
             throw new RecordAlreadyExistsException(
                 _message: "Account already exists for xuid " . $this->xuid . " or username " . $this->username
             );
         }
 
-        $connection->exec("COMMIT");
+        $this->executeSql($connection, "COMMIT");
 
         $checkResult->finalize();
+        $insertionResult->finalize();
 
         $checkQuery->close();
         $insertionQuery->close();
