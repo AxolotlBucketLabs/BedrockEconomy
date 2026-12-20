@@ -127,7 +127,7 @@ final class LanguageManager
         $search = [];
         $replace = [];
         foreach ($variables as $key => $value) {
-            $search[] = "{" . $key . "}";
+            $search[] = $key;
             $replace[] = (string)$value;
         }
         return str_replace($search, $replace, $translation);
