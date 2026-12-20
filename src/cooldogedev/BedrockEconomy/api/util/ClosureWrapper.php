@@ -34,7 +34,7 @@ use Closure;
 
 final class ClosureWrapper
 {
-    public static function combine(... $closures): Closure
+    public static function combine(Closure ...$closures): Closure
     {
         return function (...$params) use ($closures): void {
             foreach ($closures as $closure) {

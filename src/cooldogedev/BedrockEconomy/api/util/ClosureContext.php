@@ -37,7 +37,7 @@ use Closure;
  */
 final class ClosureContext
 {
-    public static function create(... $closures): Closure
+    public static function create(Closure ...$closures): Closure
     {
         return ClosureWrapper::combine(... $closures);
     }

@@ -32,6 +32,7 @@ namespace cooldogedev\BedrockEconomy\api\type;
 
 use Closure;
 use cooldogedev\BedrockEconomy\api\util\ClosureWrapper;
+use cooldogedev\BedrockEconomy\api\util\AccountRecord;
 use cooldogedev\BedrockEconomy\database\constant\UpdateMode;
 use cooldogedev\BedrockEconomy\database\QueryManager;
 use cooldogedev\BedrockEconomy\database\transaction\TransferTransaction;
@@ -39,6 +40,7 @@ use cooldogedev\BedrockEconomy\database\transaction\UpdateTransaction;
 use cooldogedev\BedrockEconomy\event\transaction\TransactionFailEvent;
 use cooldogedev\BedrockEconomy\event\transaction\TransactionSubmitEvent;
 use cooldogedev\BedrockEconomy\event\transaction\TransactionSuccessEvent;
+use cooldogedev\libSQL\exception\SQLException;
 use function array_map;
 use function explode;
 use function number_format;
@@ -55,22 +57,26 @@ final class ClosureAPI extends BaseAPI
         return "0.0.1";
     }
 
+    /**
+     * @param list<string> $list
+     * @param Closure(list<array{xuid: string, username: string, amount: int, decimals: int, position: int}> =): mixed $onSuccess
+     * @param Closure(SQLException): mixed|Closure(): mixed $onError
+     */
     public function bulk(array $list, Closure $onSuccess, Closure $onError): void
     {
         QueryManager::BULK($list)->execute(
-            onSuccess: fn (array $rows) => $onSuccess(array_map(fn (array $row) => [
-                ...$row,
-                ... $this->transformAmount($row["amount"]),
-            ], $rows)),
+            onSuccess: fn (array $rows) => $onSuccess(AccountRecord::normalizeList($rows)),
             onFail: $onError,
         );
     }
 
+    /** @param Closure(bool): mixed|Closure(): mixed $onSuccess @param Closure(SQLException): mixed|Closure(): mixed $onError */
     public function insert(string $xuid, string $username, int $balance, int $decimals, Closure $onSuccess, Closure $onError): void
     {
         QueryManager::INSERT($xuid, $username, $balance, $decimals)->execute($onSuccess, $onError);
     }
 
+    /** @param Closure(bool): mixed|Closure(): mixed $onSuccess @param Closure(SQLException): mixed|Closure(): mixed $onError */
     public function migrate(string $xuid, string $username, string $newXuid, string $newUsername, Closure $onSuccess, Closure $onError): void
     {
         QueryManager::MIGRATE($xuid, $username, $newXuid, $newUsername)->execute($onSuccess, $onError);
@@ -83,29 +89,37 @@ final class ClosureAPI extends BaseAPI
      * It is recommended to use {@link GlobalCache::ONLINE()} instead.
      * @internal
      */
+    /**
+     * @param Closure(array<mixed, mixed>): mixed|Closure(array{xuid: string, username: string, amount: int, decimals: int, position: int}): mixed $onSuccess
+     * @param Closure(SQLException): mixed|Closure(): mixed $onError
+     */
     public function get(string $xuid, string $username, Closure $onSuccess, Closure $onError): void
     {
         QueryManager::RETRIEVE($xuid, $username)
             ->execute(
-                onSuccess: fn (array $result) => $onSuccess([
-                    ... $result,
-                    ... $this->transformAmount($result["amount"]),
-                ]),
+                onSuccess: fn (array $result) => $onSuccess(AccountRecord::normalize($result)),
                 onFail: $onError,
             );
     }
 
+    /**
+     * @param Closure(list<array{xuid: string, username: string, amount: int, decimals: int, position: int}> =): mixed $onSuccess
+     * @param Closure(SQLException): mixed|Closure(): mixed $onError
+     */
     public function top(int $limit, int $offset, bool $ascending, Closure $onSuccess, Closure $onError): void
     {
         QueryManager::TOP($limit, $offset, $ascending)->execute(
-            onSuccess: fn (array $rows) => $onSuccess(array_map(fn (array $row) => [
-                ...$row,
-                ... $this->transformAmount($row["amount"]),
-            ], $rows)),
+            onSuccess: fn (array $rows) => $onSuccess(AccountRecord::normalizeList($rows)),
             onFail: $onError,
         );
     }
 
+    /**
+     * @param array{xuid: string, username: string} $source
+     * @param array{xuid: string, username: string} $target
+     * @param Closure(bool): mixed|Closure(): mixed $onSuccess
+     * @param Closure(SQLException): mixed|Closure(): mixed $onError
+     */
     public function transfer(array $source, array $target, int $amount, int $decimals, Closure $onSuccess, Closure $onError): void
     {
         $transaction = new TransferTransaction($source, $target, $amount, $decimals);
@@ -123,6 +137,7 @@ final class ClosureAPI extends BaseAPI
         );
     }
 
+    /** @param Closure(bool): mixed|Closure(): mixed $onSuccess @param Closure(SQLException): mixed|Closure(): mixed $onError */
     public function add(string $xuid, string $username, int $amount, int $decimals, Closure $onSuccess, Closure $onError): void
     {
         $transaction = new UpdateTransaction($username, $xuid, UpdateMode::ADD, $amount, $decimals);
@@ -140,6 +155,7 @@ final class ClosureAPI extends BaseAPI
         );
     }
 
+    /** @param Closure(bool): mixed|Closure(): mixed $onSuccess @param Closure(SQLException): mixed|Closure(): mixed $onError */
     public function subtract(string $xuid, string $username, int $amount, int $decimals, Closure $onSuccess, Closure $onError): void
     {
         $transaction = new UpdateTransaction($username, $xuid, UpdateMode::SUBTRACT, $amount, $decimals);
@@ -157,6 +173,7 @@ final class ClosureAPI extends BaseAPI
         );
     }
 
+    /** @param Closure(bool): mixed|Closure(): mixed $onSuccess @param Closure(SQLException): mixed|Closure(): mixed $onError */
     public function set(string $xuid, string $username, int $amount, int $decimals, Closure $onSuccess, Closure $onError): void
     {
         $transaction = new UpdateTransaction($username, $xuid, UpdateMode::SET, $amount, $decimals);
@@ -174,13 +191,4 @@ final class ClosureAPI extends BaseAPI
         );
     }
 
-    private function transformAmount(float $amount): array
-    {
-        $amount = number_format($amount, 2, ".", "");
-        $amount = explode(".", $amount);
-        return [
-            "amount" => (int) $amount[0],
-            "decimals" => (int) $amount[1],
-        ];
-    }
 }

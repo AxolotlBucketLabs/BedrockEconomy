@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace cooldogedev\BedrockEconomy\api\type;
 
 use cooldogedev\BedrockEconomy\api\BedrockEconomyAPI;
+use cooldogedev\BedrockEconomy\api\util\AccountRecord;
 use cooldogedev\BedrockEconomy\database\constant\Search;
 use pocketmine\promise\Promise;
 use pocketmine\promise\PromiseResolver;
@@ -51,36 +52,46 @@ final class BetaAPI extends BaseAPI
         return "1.0.0";
     }
 
+    /** @return Promise<int> */
     public function get(string $player): Promise
     {
+        /** @var PromiseResolver<int> $promise */
         $promise = new PromiseResolver();
-        BedrockEconomyAPI::CLOSURE()->get(Search::EMPTY, $player, fn(array $data) => $promise->resolve($data["amount"]), fn() => $promise->reject());
+        BedrockEconomyAPI::CLOSURE()->get(Search::EMPTY, $player, fn(array $data) => $promise->resolve(AccountRecord::normalize($data)["amount"]), fn() => $promise->reject());
         return $promise->getPromise();
     }
 
+    /** @return Promise<bool> */
     public function set(string $player, int $amount): Promise
     {
+        /** @var PromiseResolver<bool> $promise */
         $promise = new PromiseResolver();
         BedrockEconomyAPI::CLOSURE()->set(Search::EMPTY, $player, $amount, 0, fn(bool $success) => $promise->resolve($success), fn() => $promise->reject());
         return $promise->getPromise();
     }
 
+    /** @return Promise<bool> */
     public function add(string $player, int $amount): Promise
     {
+        /** @var PromiseResolver<bool> $promise */
         $promise = new PromiseResolver();
         BedrockEconomyAPI::CLOSURE()->add(Search::EMPTY, $player, $amount, 0, fn(bool $success) => $promise->resolve($success), fn() => $promise->reject());
         return $promise->getPromise();
     }
 
+    /** @return Promise<bool> */
     public function deduct(string $player, int $amount): Promise
     {
+        /** @var PromiseResolver<bool> $promise */
         $promise = new PromiseResolver();
         BedrockEconomyAPI::CLOSURE()->subtract(Search::EMPTY, $player, $amount, 0, fn(bool $success) => $promise->resolve($success), fn() => $promise->reject());
         return $promise->getPromise();
     }
 
+    /** @return Promise<bool> */
     public function transfer(string $source, string $target, int $amount): Promise
     {
+        /** @var PromiseResolver<bool> $promise */
         $promise = new PromiseResolver();
         BedrockEconomyAPI::CLOSURE()->transfer(
             source: [
