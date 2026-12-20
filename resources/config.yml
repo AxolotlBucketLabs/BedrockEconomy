@@ -29,7 +29,7 @@ database:
     host: 127.0.0.1
     username: your_username
     password: password
-    schema: db_name
+    database: db_name
     port: 3306
 
   # The database file path (relative to the plugin folder)

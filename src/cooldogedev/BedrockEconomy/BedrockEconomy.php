@@ -53,8 +53,10 @@ use pocketmine\scheduler\ClosureTask;
 use pocketmine\utils\SingletonTrait;
 use pocketmine\utils\TextFormat;
 use RuntimeException;
+use function array_key_exists;
 use function class_alias;
 use function count;
+use function is_array;
 use function rename;
 
 final class BedrockEconomy extends PluginBase
@@ -83,6 +85,16 @@ final class BedrockEconomy extends PluginBase
 
         if (!$this->checkConfig()) {
             throw new RuntimeException("Failed to generate a new config");
+        }
+
+        $mysqlConfiguration = $this->getConfig()->getNested("database.mysql");
+        if (is_array($mysqlConfiguration) && array_key_exists("schema", $mysqlConfiguration)) {
+            if (!array_key_exists("database", $mysqlConfiguration)) {
+                $mysqlConfiguration["database"] = $mysqlConfiguration["schema"];
+            }
+            unset($mysqlConfiguration["schema"]);
+            $this->getConfig()->setNested("database.mysql", $mysqlConfiguration);
+            $this->getConfig()->save();
         }
 
         BedrockEconomy::setInstance($this);
