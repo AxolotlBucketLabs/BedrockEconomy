@@ -53,11 +53,11 @@ final class TopQuery extends MySQLQuery
             false => "SELECT * FROM " . $this->table . " ORDER BY amount DESC LIMIT ? OFFSET ?"
         };
 
-        $statement = $connection->prepare($query);
-        $statement->bind_param("ii", $this->getRef($this->limit), $this->getRef($this->offset));
-        $statement->execute();
+        $statement = $this->prepareStatement($connection, $query);
+        $this->bindParameters($connection, $statement, "ii", $this->getRef($this->limit), $this->getRef($this->offset));
+        $this->executeStatement($statement);
 
-        $result = $statement->get_result();
+        $result = $this->getStatementResult($statement);
 
         if ($result->num_rows === 0) {
             throw new RecordNotFoundException(

@@ -59,6 +59,7 @@ final class QueryManager
         QueryManager::$isMySQL = $isMySQL;
     }
 
+    /** @param list<string> $list */
     public static function BULK(array $list): SQLQuery
     {
         $query = QueryManager::$isMySQL ? new MySQLBulkQuery($list) : new SQLiteBulkQuery($list);
@@ -113,6 +114,10 @@ final class QueryManager
         return $query;
     }
 
+    /**
+     * @param array{xuid: string, username: string} $source
+     * @param array{xuid: string, username: string} $target
+     */
     public static function TRANSFER(array $source, array $target, int $amount, int $decimals): SQLQuery
     {
         $query = QueryManager::$isMySQL ? new MySQLTransferQuery($amount, $decimals, $target["username"], $target["xuid"]) : new SQLiteTransferQuery($amount, $decimals, $target["username"], $target["xuid"]);

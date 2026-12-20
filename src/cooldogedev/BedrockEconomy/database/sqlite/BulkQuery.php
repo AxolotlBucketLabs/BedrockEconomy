@@ -33,6 +33,8 @@ namespace cooldogedev\BedrockEconomy\database\sqlite;
 use cooldogedev\BedrockEconomy\database\exception\RecordNotFoundException;
 use cooldogedev\BedrockEconomy\database\helper\TableHolder;
 use cooldogedev\libSQL\query\SQLiteQuery;
+use cooldogedev\libSQL\exception\SQLException;
+use InvalidArgumentException;
 use SQLite3;
 
 final class BulkQuery extends SQLiteQuery
@@ -41,9 +43,14 @@ final class BulkQuery extends SQLiteQuery
 
     private readonly string $list;
 
+    /** @param list<string> $list */
     public function __construct(array $list)
     {
-        $this->list = igbinary_serialize(array_values($list));
+        $serializedList = igbinary_serialize($list);
+        if (!is_string($serializedList)) {
+            throw new InvalidArgumentException("Could not serialize the account list");
+        }
+        $this->list = $serializedList;
     }
 
     /**
@@ -52,15 +59,21 @@ final class BulkQuery extends SQLiteQuery
     public function onRun(SQLite3 $connection): void
     {
         $list = igbinary_unserialize($this->list);
+        if (!is_array($list)) {
+            throw new SQLException(_message: "The stored account list is invalid");
+        }
+        if (count($list) === 0) {
+            throw new RecordNotFoundException(_message: "No account identifiers were supplied");
+        }
         $params = implode(", ", array_fill(0, count($list), "?"));
 
-        $statement = $connection->prepare("SELECT *, ROW_NUMBER() OVER (ORDER BY amount DESC) as position FROM " . $this->table . " WHERE xuid IN (" . $params . ")");
+        $statement = $this->prepareStatement($connection, "SELECT *, ROW_NUMBER() OVER (ORDER BY amount DESC) as position FROM " . $this->table . " WHERE xuid IN (" . $params . ")");
 
         for ($i = 0; $i < count($list); $i++) {
-            $statement->bindValue($i + 1, $list[$i]);
+            $this->bindParameter($connection, $statement, $i + 1, $list[$i]);
         }
 
-        $result = $statement->execute();
+        $result = $this->executeStatement($connection, $statement);
 
         $rows = [];
 

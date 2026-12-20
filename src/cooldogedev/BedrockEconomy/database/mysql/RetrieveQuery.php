@@ -48,11 +48,11 @@ final class RetrieveQuery extends MySQLQuery
      */
     public function onRun(mysqli $connection): void
     {
-        $statement = $connection->prepare("SELECT *, (SELECT COUNT(*) FROM " . $this->table . " WHERE amount > t.amount) + 1 AS position FROM " . $this->table . " t WHERE xuid = ? OR username = ?");
-        $statement->bind_param("ss", $this->getRef($this->xuid), $this->getRef($this->username));
-        $statement->execute();
+        $statement = $this->prepareStatement($connection, "SELECT *, (SELECT COUNT(*) FROM " . $this->table . " WHERE amount > t.amount) + 1 AS position FROM " . $this->table . " t WHERE xuid = ? OR username = ?");
+        $this->bindParameters($connection, $statement, "ss", $this->getRef($this->xuid), $this->getRef($this->username));
+        $this->executeStatement($statement);
 
-        $result = $statement->get_result();
+        $result = $this->getStatementResult($statement);
 
         if ($result->num_rows === 0) {
             throw new RecordNotFoundException(

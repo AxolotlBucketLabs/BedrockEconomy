@@ -32,6 +32,10 @@ namespace cooldogedev\BedrockEconomy\database\transaction;
 
 final class TransferTransaction extends BaseTransaction
 {
+    /**
+     * @param array{xuid: string, username: string} $source
+     * @param array{xuid: string, username: string} $target
+     */
     public function __construct(
         public readonly array $source,
         public readonly array $target,

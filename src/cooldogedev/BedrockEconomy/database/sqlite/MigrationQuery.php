@@ -44,13 +44,13 @@ final class MigrationQuery extends SQLiteQuery
 
     public function onRun(SQLite3 $connection): void
     {
-        $statement = $connection->prepare("UPDATE " . $this->table . " SET xuid = ?, username = ? WHERE xuid = ? OR username = ?");
-        $statement->bindValue(1, $this->_xuid);
-        $statement->bindValue(2, $this->_username);
-        $statement->bindValue(3, $this->xuid);
-        $statement->bindValue(4, $this->username);
+        $statement = $this->prepareStatement($connection, "UPDATE " . $this->table . " SET xuid = ?, username = ? WHERE xuid = ? OR username = ?");
+        $this->bindParameter($connection, $statement, 1, $this->_xuid);
+        $this->bindParameter($connection, $statement, 2, $this->_username);
+        $this->bindParameter($connection, $statement, 3, $this->xuid);
+        $this->bindParameter($connection, $statement, 4, $this->username);
 
-        $result = $statement->execute();
+        $result = $this->executeStatement($connection, $statement);
 
         $this->setResult($connection->changes() > 0);
 

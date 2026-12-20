@@ -32,8 +32,15 @@ namespace cooldogedev\BedrockEconomy\database\mysql;
 
 use cooldogedev\BedrockEconomy\database\exception\RecordNotFoundException;
 use cooldogedev\BedrockEconomy\database\helper\TableHolder;
+use cooldogedev\libSQL\exception\SQLException;
 use cooldogedev\libSQL\query\MySQLQuery;
+use InvalidArgumentException;
 use mysqli;
+use function array_is_list;
+use function igbinary_serialize;
+use function igbinary_unserialize;
+use function is_array;
+use function is_string;
 
 final class BulkQuery extends MySQLQuery
 {
@@ -41,9 +48,14 @@ final class BulkQuery extends MySQLQuery
 
     private readonly string $list;
 
+    /** @param list<string> $list */
     public function __construct(array $list)
     {
-        $this->list = igbinary_serialize(array_values($list));
+        $serialized = igbinary_serialize($list);
+        if (!is_string($serialized)) {
+            throw new InvalidArgumentException("Could not serialize the account list");
+        }
+        $this->list = $serialized;
     }
 
     /**
@@ -52,13 +64,24 @@ final class BulkQuery extends MySQLQuery
     public function onRun(mysqli $connection): void
     {
         $list = igbinary_unserialize($this->list);
+        if (!is_array($list) || !array_is_list($list)) {
+            throw new SQLException(_message: "The stored account list is invalid");
+        }
+        foreach ($list as $xuid) {
+            if (!is_string($xuid)) {
+                throw new SQLException(_message: "The stored account list contains an invalid identifier");
+            }
+        }
+        if ($list === []) {
+            throw new RecordNotFoundException(_message: "No records were provided for table " . $this->table);
+        }
         $params = implode(", ", array_fill(0, count($list), "?"));
 
-        $statement = $connection->prepare("SELECT *, COUNT(*) as position FROM " . $this->table . " WHERE xuid IN (" . $params . ") GROUP BY xuid, username, amount ORDER BY amount");
-        $statement->bind_param(str_repeat("s", count($list)), ...$list);
-        $statement->execute();
+        $statement = $this->prepareStatement($connection, "SELECT *, COUNT(*) as position FROM " . $this->table . " WHERE xuid IN (" . $params . ") GROUP BY xuid, username, amount ORDER BY amount");
+        $this->bindParameters($connection, $statement, str_repeat("s", count($list)), ...$list);
+        $this->executeStatement($statement);
 
-        $result = $statement->get_result();
+        $result = $this->getStatementResult($statement);
 
         if ($result->num_rows === 0) {
             throw new RecordNotFoundException(

@@ -51,11 +51,11 @@ final class TopQuery extends SQLiteQuery
             false => "SELECT * FROM " . $this->table . " ORDER BY amount DESC LIMIT ? OFFSET ?"
         };
 
-        $statement = $connection->prepare($query);
-        $statement->bindValue(1, $this->limit, SQLITE3_INTEGER);
-        $statement->bindValue(2, $this->offset, SQLITE3_INTEGER);
+        $statement = $this->prepareStatement($connection, $query);
+        $this->bindParameter($connection, $statement, 1, $this->limit, SQLITE3_INTEGER);
+        $this->bindParameter($connection, $statement, 2, $this->offset, SQLITE3_INTEGER);
 
-        $result = $statement->execute();
+        $result = $this->executeStatement($connection, $statement);
 
         $rows = [];
 
