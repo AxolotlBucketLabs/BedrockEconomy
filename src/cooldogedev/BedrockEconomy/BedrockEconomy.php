@@ -57,7 +57,6 @@ use function array_key_exists;
 use function class_alias;
 use function count;
 use function is_array;
-use function rename;
 
 final class BedrockEconomy extends PluginBase
 {
@@ -187,14 +186,7 @@ final class BedrockEconomy extends PluginBase
             return true;
         }
 
-        $this->getLogger()->warning("An outdated config was found, attempting to generate a new one...");
-
-        if (!rename($this->getDataFolder() . "config.yml", $this->getDataFolder() . "config.old.yml")) {
-            $this->getLogger()->critical("An unknown error occurred while attempting to generate the new config");
-            return false;
-        }
-
-        $this->reloadConfig();
+        $this->getLogger()->info("Updating the config version while preserving existing settings.");
 
         try {
             $this->getConfig()->set("config-version", $this->getDescription()->getVersion());

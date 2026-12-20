@@ -1,0 +1,9 @@
+import-poggit-libraries: false
+
+virions:
+  - name: Commando
+    version: ^3.3.1
+  - name: await-generator
+    version: ^3.6.3
+  - name: libSQL
+    version: ^0.2.9
