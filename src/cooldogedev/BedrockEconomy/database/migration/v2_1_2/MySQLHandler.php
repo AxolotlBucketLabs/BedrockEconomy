@@ -37,10 +37,11 @@ final class MySQLHandler extends MySQLQuery
 {
     public function onRun(mysqli $connection): void
     {
-        $query = $connection->query("SELECT * FROM bedrock_economy");
-
-        $this->setResult($query?->fetch_all(MYSQLI_ASSOC) ?? []);
-
-        $query->close();
+        $statement = $this->prepareStatement($connection, "SELECT * FROM bedrock_economy");
+        $this->executeStatement($statement);
+        $result = $this->getStatementResult($statement);
+        $this->setResult($result->fetch_all(MYSQLI_ASSOC));
+        $result->free();
+        $statement->close();
     }
 }

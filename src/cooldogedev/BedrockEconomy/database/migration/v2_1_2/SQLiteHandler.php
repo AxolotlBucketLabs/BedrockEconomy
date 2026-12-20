@@ -37,7 +37,8 @@ final class SQLiteHandler extends SQLiteQuery
 {
     public function onRun(SQLite3 $connection): void
     {
-        $query = $connection->query("SELECT * FROM bedrock_economy");
+        $statement = $this->prepareStatement($connection, "SELECT * FROM bedrock_economy");
+        $query = $this->executeStatement($connection, $statement);
 
         $rows = [];
 
@@ -48,5 +49,6 @@ final class SQLiteHandler extends SQLiteQuery
         $this->setResult($rows);
 
         $query->finalize();
+        $statement->close();
     }
 }

@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace cooldogedev\BedrockEconomy\database\migration\v4_0_3;
 
 use cooldogedev\BedrockEconomy\api\BedrockEconomyAPI;
+use cooldogedev\BedrockEconomy\api\util\AccountRecord;
 use cooldogedev\BedrockEconomy\BedrockEconomy;
 use cooldogedev\BedrockEconomy\database\exception\RecordAlreadyExistsException;
 use cooldogedev\BedrockEconomy\database\migration\BaseMigration;
@@ -40,6 +41,9 @@ use Generator;
 use pocketmine\promise\Promise;
 use pocketmine\promise\PromiseResolver;
 use SOFe\AwaitGenerator\Await;
+use UnexpectedValueException;
+use function is_array;
+use function is_string;
 
 final class Migration extends BaseMigration
 {
@@ -58,35 +62,67 @@ final class Migration extends BaseMigration
         return "4.0.3";
     }
 
-    public function run(string $mode): ?Promise
+    /** @return Promise<null> */
+    public function run(string $mode): Promise
     {
+        /** @var PromiseResolver<null> $resolver */
         $resolver = new PromiseResolver();
 
         $query = $mode === "mysql" ? new MySQLHandler() : new SQLiteHandler();
         $query->setTable(BedrockEconomy::getInstance()->getCurrency()->code);
         $query->execute(
-            onSuccess: fn(array $result) => QueryManager::TABLE()->execute(
-                onSuccess: fn() => Await::f2c(function () use ($resolver, $result): Generator {
-                    foreach ($result as $record) {
-                        try {
-                            yield from BedrockEconomyAPI::ASYNC()->insert(
-                                xuid: $record["xuid"],
-                                username: $record["username"],
-                                balance: $record["amount"],
-                                decimals: $record["decimals"],
-                            );
-                            $this->logger->debug("Migrated data for player " . $record["username"]);
-                        } catch (RecordAlreadyExistsException) {
-                            $this->logger->warning("Attempted to migrate data for player " . $record["username"] . " but they already exist");
-                        } catch (SQLException) {
-                            $this->logger->warning("Failed to migrate data for player " . $record["username"]);
-                        }
+            onSuccess: function (array $result) use ($resolver): void {
+                QueryManager::TABLE()->execute(
+                    onSuccess: function () use ($resolver, $result): void {
+                        Await::f2c(function () use ($resolver, $result): Generator {
+                            try {
+                                foreach ($result as $record) {
+                                    if (!is_array($record)) {
+                                        $this->logger->warning("Skipped invalid legacy account data");
+                                        continue;
+                                    }
+                                    $xuid = $record["xuid"] ?? null;
+                                    $username = $record["username"] ?? null;
+                                    if (!is_string($xuid) || !is_string($username)) {
+                                        $this->logger->warning("Skipped legacy account data with an invalid identity");
+                                        continue;
+                                    }
+                                    try {
+                                        $balance = AccountRecord::normalizeBalance($record["amount"] ?? null);
+                                    } catch (UnexpectedValueException) {
+                                        $this->logger->warning("Skipped invalid legacy balance for player " . $username);
+                                        continue;
+                                    }
+
+                                    try {
+                                        yield from BedrockEconomyAPI::ASYNC()->insert(
+                                            xuid: $xuid,
+                                            username: $username,
+                                            balance: $balance["amount"],
+                                            decimals: $balance["decimals"],
+                                        );
+                                        $this->logger->debug("Migrated data for player " . $username);
+                                    } catch (RecordAlreadyExistsException) {
+                                        $this->logger->warning("Attempted to migrate data for player " . $username . " but they already exist");
+                                    } catch (SQLException) {
+                                        $this->logger->warning("Failed to migrate data for player " . $username);
+                                    }
+                                }
+                            } finally {
+                                $resolver->resolve(null);
+                            }
+                        });
+                    },
+                    onFail: function (SQLException $exception) use ($resolver): void {
+                        $this->logger->logException($exception);
                         $resolver->resolve(null);
-                    }
-                }),
-                onFail: fn(SQLException $exception) => $this->logger->logException($exception),
-            ),
-            onFail: fn(SQLException $exception) => $this->logger->logException($exception),
+                    },
+                );
+            },
+            onFail: function (SQLException $exception) use ($resolver): void {
+                $this->logger->logException($exception);
+                $resolver->resolve(null);
+            },
         );
         return $resolver->getPromise();
     }

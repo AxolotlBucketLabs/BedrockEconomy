@@ -40,10 +40,13 @@ final class MySQLHandler extends MySQLQuery
 
     public function onRun(mysqli $connection): void
     {
-        $query = $connection->query("SELECT * FROM " . $this->table);
-        $result = $query?->fetch_all(MYSQLI_ASSOC) ?? [];
-        $query->close();
-        $connection->query("DROP TABLE IF EXISTS " . $this->table);
+        $statement = $this->prepareStatement($connection, "SELECT * FROM " . $this->table);
+        $this->executeStatement($statement);
+        $query = $this->getStatementResult($statement);
+        $result = $query->fetch_all(MYSQLI_ASSOC);
+        $query->free();
+        $statement->close();
+        $this->executeSql($connection, "DROP TABLE IF EXISTS " . $this->table);
 
         $this->setResult($result);
     }

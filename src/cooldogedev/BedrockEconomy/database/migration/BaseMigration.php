@@ -47,5 +47,6 @@ abstract class BaseMigration
     abstract static public function getMin(): string;
     abstract static public function getMax(): string;
 
+    /** @return Promise<null>|null */
     abstract public function run(string $mode): ?Promise;
 }

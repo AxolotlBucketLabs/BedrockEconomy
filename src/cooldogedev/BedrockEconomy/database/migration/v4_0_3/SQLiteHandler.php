@@ -41,13 +41,14 @@ final class SQLiteHandler extends SQLiteQuery
 
     public function onRun(SQLite3 $connection): void
     {
-        $query = $connection->query("SELECT * FROM " . $this->table);
+        $statement = $this->prepareStatement($connection, "SELECT * FROM " . $this->table);
+        $query = $this->executeStatement($connection, $statement);
         $result = [];
         while ($row = $query->fetchArray(SQLITE3_ASSOC)) {
             $result[] = $row;
         }
         $query->finalize();
-        $connection->query("DROP TABLE IF EXISTS " . $this->table);
+        $this->executeSql($connection, "DROP TABLE IF EXISTS " . $this->table);
 
         $this->setResult($result);
     }

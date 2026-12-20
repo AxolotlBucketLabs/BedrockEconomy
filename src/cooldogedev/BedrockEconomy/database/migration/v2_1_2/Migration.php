@@ -31,12 +31,16 @@ declare(strict_types=1);
 namespace cooldogedev\BedrockEconomy\database\migration\v2_1_2;
 
 use cooldogedev\BedrockEconomy\api\BedrockEconomyAPI;
+use cooldogedev\BedrockEconomy\api\util\AccountRecord;
 use cooldogedev\BedrockEconomy\database\exception\RecordAlreadyExistsException;
 use cooldogedev\BedrockEconomy\database\migration\BaseMigration;
 use cooldogedev\libSQL\exception\SQLException;
 use Generator;
 use pocketmine\promise\Promise;
+use pocketmine\promise\PromiseResolver;
 use SOFe\AwaitGenerator\Await;
+use function is_array;
+use function is_string;
 
 final class Migration extends BaseMigration
 {
@@ -55,26 +59,48 @@ final class Migration extends BaseMigration
         return "2.1.2";
     }
 
-    public function run(string $mode): ?Promise
+    /** @return Promise<null> */
+    public function run(string $mode): Promise
     {
+        /** @var PromiseResolver<null> $resolver */
+        $resolver = new PromiseResolver();
         $query = $mode === "mysql" ? new MySQLHandler() : new SQLiteHandler();
         $query->execute(
-            onSuccess: fn(array $records) => Await::f2c(
-                function () use ($records): Generator {
-                    foreach ($records as $record) {
-                        try {
-                            yield from BedrockEconomyAPI::ASYNC()->insert($record["username"], $record["username"], (int)$record["balance"], 0);
-                            $this->logger->debug("Migrated data for player " . $record["username"]);
-                        } catch (RecordAlreadyExistsException) {
-                            $this->logger->warning("Attempted to migrate data for player " . $record["username"] . " but they already exist");
-                        } catch (SQLException) {
-                            $this->logger->warning("Failed to migrate data for player " . $record["username"]);
+            onSuccess: function (array $records) use ($resolver): void {
+                Await::f2c(function () use ($records, $resolver): Generator {
+                    try {
+                        foreach ($records as $record) {
+                            if (!is_array($record) || !is_string($record["username"] ?? null)) {
+                                $this->logger->warning("Skipped legacy account data with an invalid username");
+                                continue;
+                            }
+                            $username = $record["username"];
+                            try {
+                                $balance = AccountRecord::normalizeBalance($record["balance"] ?? null);
+                            } catch (\UnexpectedValueException) {
+                                $this->logger->warning("Skipped invalid legacy balance for player " . $username);
+                                continue;
+                            }
+
+                            try {
+                                yield from BedrockEconomyAPI::ASYNC()->insert($username, $username, $balance["amount"], $balance["decimals"]);
+                                $this->logger->debug("Migrated data for player " . $username);
+                            } catch (RecordAlreadyExistsException) {
+                                $this->logger->warning("Attempted to migrate data for player " . $username . " but they already exist");
+                            } catch (SQLException) {
+                                $this->logger->warning("Failed to migrate data for player " . $username);
+                            }
                         }
+                    } finally {
+                        $resolver->resolve(null);
                     }
-                }
-            ),
-            onFail: fn (SQLException $exception) => $this->logger->logException($exception)
+                });
+            },
+            onFail: function (SQLException $exception) use ($resolver): void {
+                $this->logger->logException($exception);
+                $resolver->resolve(null);
+            },
         );
-        return null;
+        return $resolver->getPromise();
     }
 }
