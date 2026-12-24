@@ -54,7 +54,7 @@ jobs:
       - name: Check out libSQL
         uses: actions/checkout@v7.0.1
         with:
-          repository: cooldogepm/libsql
+          repository: AxolotlBucketLabs/libSQL
           ref: b2c5b8737a1944acd0be17c56e88c1f29c75ebb9
           path: .devtools-checkouts/libSQL
           persist-credentials: false
