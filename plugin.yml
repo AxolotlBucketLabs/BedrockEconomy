@@ -1,7 +1,7 @@
 name: BedrockEconomy
 version: 4.1.0
 api: [ 5.53.0 ]
-author: cooldogedev
+authors: [ cooldogedev, AxolotlBucketLabs ]
 main: cooldogedev\BedrockEconomy\BedrockEconomy
 description: An economy plugin focused on stability and simplicity
 website: "https://github.com/cooldogepm/BedrockEconomy"
