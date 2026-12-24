@@ -59,6 +59,14 @@ jobs:
           path: .devtools-checkouts/libSQL
           persist-credentials: false
 
+      - name: Check out ScoreHud
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: AxolotlBucketLabs/ScoreHud
+          ref: 2dc20c8729267a310c2fb080fcd2e6cd4a8f93f8
+          path: .devtools-dependencies/ScoreHud
+          persist-credentials: false
+
       - name: Prepare local virions
         shell: bash
         run: |
@@ -95,6 +103,7 @@ jobs:
           overwrite: true
           phpstan: max
           phpstan-server: .devtools-dependencies/axolotl-pm
+          phpstan-paths: .devtools-dependencies/ScoreHud/src
 
       - name: Upload plugin PHAR
         uses: actions/upload-artifact@v7.0.2

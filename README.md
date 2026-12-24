@@ -2,11 +2,10 @@
 
 BedrockEconomy is an economy plugin for Axolotl-PM with asynchronous SQLite and MySQL storage, a balance API, and built-in ScoreHud tags.
 
-[![CI](https://github.com/cooldogepm/BedrockEconomy/actions/workflows/build.yml/badge.svg?branch=pm5)](https://github.com/cooldogepm/BedrockEconomy/actions/workflows/build.yml)
-[![Axolotl-PM 5.53.0](https://img.shields.io/badge/Axolotl--PM-5.53.0-2ea44f)](https://github.com/axolotl-pm/PocketMine-MP/releases/tag/5.53.0)
-[![PHPStan max](https://img.shields.io/badge/PHPStan-max-2ea44f)](https://phpstan.org/)
-[![DevTools latest](https://img.shields.io/badge/build-DevTools%20%40latest-6f42c1)](https://github.com/AxolotlBucketLabs/DevTools/releases/latest)
-[![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![CI](https://github.com/AxolotlBucketLabs/BedrockEconomy/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/AxolotlBucketLabs/BedrockEconomy/actions/workflows/build.yml)
+[![Axolotl-PM 5.53.0](https://img.shields.io/badge/Axolotl--PM-5.53.0-blue)](https://github.com/axolotl-pm/PocketMine-MP/releases/tag/5.53.0)
+[![License](https://img.shields.io/github/license/AxolotlBucketLabs/BedrockEconomy)](LICENSE)
+[![Discord](https://img.shields.io/discord/1568295845374206052?label=Discord&logo=discord&logoColor=white&color=5865F2)](https://discord.gg/Pk4FrNvHnM)
 
 ## Requirements
 
